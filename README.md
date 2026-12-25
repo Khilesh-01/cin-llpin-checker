@@ -1,0 +1,146 @@
+# CIN & LLPIN Checker
+
+A lightweight, client-side web application for structurally validating and decoding Indian **Corporate Identity Numbers (CINs)** and **Limited Liability Partnership Identification Numbers (LLPINs)** according to documented Ministry of Corporate Affairs (MCA) rules.
+
+> **Important disclaimer:** This application performs **structural validation only**. A `Valid` result means the identifier matches documented formatting, code, and range rules—it does **not** verify that an entity exists, is active, has not been struck off/amalgamated, or is currently listed on any stock exchange.
+
+---
+
+## Features
+
+- **Bulk & Mixed Validation:** Validate CINs, LLPINs, or mixed lists one per line, safely skipping blank lines and flagging duplicate identifiers with their first-seen line number.
+- **Safe Normalization:** Automatically trims leading/trailing whitespace and uppercases input for rule checks while preserving the original entered value and never silently altering meaningful characters (e.g., internal spaces or missing hyphens).
+- **Precise, Component-Level Errors:** Reports every problematic field and position (e.g., listing status, NIC industry code, state/ROC code, incorporation year, company classification, registration sequence, or LLPIN hyphen separator).
+- **Transparent Decoding:** Decodes only attributes reliably represented by the identifier:
+  - **CIN (21 chars):** Listing status (identifier-encoded), 5-digit NIC code, state/UT or sub-ROC jurisdiction, incorporation year, company classification, and 6-digit ROC sequence number.
+  - **LLPIN (8 chars incl. hyphen):** Entity type (`LLP`) and 4-digit sequence number; marks listing status and company type as `Not applicable`, and state and year as `Not encoded`.
+- **Ambiguity & Legacy Awareness:** Explicitly flags legacy/alternate/sub-ROC codes (`OR`/`OD`, `UR`/`UT`, `TG`/`TS`, `BH`/`BR`, `CG`/`CT`, `MI`/`MZ`, `AD`/`AP`, `DD`, `DN`, `PN`, `TZ`, `ULC`) and contextual historical notes (e.g., pre-2014 `OPC` or `TS`/`TG`).
+- **Interactive Breakdown:** Expand any row/card to inspect a color-coded segment-by-segment breakdown.
+- **Filtering & Search:** Filter by `All`, `Valid`, `Invalid`, `CIN`, `LLP`, `Duplicates`, or `Warnings`, plus free-text search across identifiers, states, types, and errors.
+- **Exports & Clipboard:** One-click **Copy Results** (TSV) and **Download CSV** (RFC 4180, UTF-8 BOM for Excel, with CWE-1236 spreadsheet formula-injection neutralization).
+- **Built-in Reference Guide:** Searchable table of all documented state/ROC codes, company classifications, and format rules.
+- **Security & Privacy:** 100% client-side execution—no backend, no API keys, no external runtime calls, ReDoS-safe anchored checks, batch/line-length guards, and React XSS escaping.
+- **Responsive & Accessible:** Desktop table and mobile card views with semantic landmarks, ARIA labels, keyboard shortcut (`Ctrl+Enter` / `Cmd+Enter`), and visible focus states.
+
+---
+
+## Technology Stack
+
+- **Framework:** React 19 + TypeScript (strict mode)
+- **Build Tool:** Vite 6
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Icons:** Lucide React
+- **Testing:** Vitest + React Testing Library + jsdom
+
+---
+
+## Local Setup
+
+```bash
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+# Run automated unit and UI tests
+npm test
+
+# Type-check and create production build
+npm run build
+
+# Preview production build locally
+npm run preview
+```
+
+---
+
+## Validation Rules
+
+### 1. CIN — Corporate Identity Number (21 characters)
+
+Structure: `[L|U][5 digits][2 letters][4 digits][3 letters][6 digits]`
+
+| Position | Length | Component | Rule |
+| :--- | :---: | :--- | :--- |
+| `1` | 1 | Listing Status | `L` (Listed) or `U` (Unlisted) as recorded on MCA |
+| `2–6` | 5 | Industry Code (NIC) | 5 ASCII digits; `00000` rejected as invalid placeholder |
+| `7–8` | 2 | State / ROC Code | 2 ASCII letters matching documented active, legacy, alternate, or sub-ROC codes |
+| `9–12` | 4 | Year of Incorporation | 4 ASCII digits in `1850`–current year (Companies Act history began in 1850) |
+| `13–15` | 3 | Company Classification | `PLC`, `PTC`, `OPC`, `GOI`, `SGC`, `FTC`, `NPL`, `FLC`, `GAP`, `GAT`, `ULL`, `ULT`, or legacy `ULC` |
+| `16–21` | 6 | ROC Registration Number | 6 ASCII digits; `000000` rejected (sequence starts at `000001`) |
+
+**Historical cross-checks (warnings, not hard errors):**
+- `OPC` with year `< 2014` (possible conversion from an older private company).
+- `TS` / `TG` with year `< 2014` (possible registered office shift / migration after Telangana's formation).
+
+### 2. LLPIN — Limited Liability Partnership Identification Number (8 characters)
+
+Format: `AAA-0001` (`^[A-Z]{3}-[0-9]{4}$`)
+
+| Position | Length | Component | Rule |
+| :--- | :---: | :--- | :--- |
+| `1–3` | 3 | Series Prefix | 3 uppercase ASCII letters (`A–Z`) |
+| `4` | 1 | Separator | Literal hyphen (`-`) — missing hyphens are flagged, never auto-inserted |
+| `5–8` | 4 | Sequence Number | 4 ASCII digits; `0000` rejected (sequence starts at `0001`) |
+
+---
+
+## Known Limitations
+
+1. **No Live MCA Verification:** There is no public, unauthenticated, CORS-enabled MCA API for real-time Master Data lookups. Use the official [MCA V3 Portal — Find CIN](https://www.mca.gov.in/content/mca/global/en/mca/fo-llp-services/find-cin.html) to verify existence, active/struck-off status, and current legal name.
+2. **Identifier-Encoded Listing Status vs. Market Status:** `L`/`U` indicates what is encoded in the CIN and may lag recent stock-exchange listings, delistings, or suspensions.
+3. **NIC Revision Ambiguity:** Specific 5-digit industry descriptions are intentionally not inferred because Indian CINs span multiple NIC revisions (NIC-1987, NIC-1998, NIC-2004, NIC-2008).
+4. **Ambiguous Sub-ROC Aliases:** Only widely corroborated state, legacy, and sub-ROC codes are accepted; uncertain aliases are excluded rather than guessed.
+5. **Foreign Identifiers Out of Scope:** FLLPINs (e.g., `F00001`) and Foreign Company Registration Numbers (FCRNs) are not validated; FLLPIN-shaped strings receive an explanatory message.
+6. **Batch Guardrails:** Up to `5,000` lines per validation run and `200` characters inspected per line to keep client-side processing responsive.
+
+---
+
+## Project Structure
+
+```text
+src/
+├── components/
+│   ├── DisclaimerBanner.tsx   # Structural validation scope notice
+│   ├── EmptyState.tsx         # Visual CIN/LLPIN diagram & example CTA
+│   ├── Header.tsx             # Navigation header (Validator / Reference Guide)
+│   ├── ReferenceGuide.tsx     # Searchable MCA state, classification & rules reference
+│   ├── ResultsView.tsx        # Filters, search, desktop table, mobile cards
+│   └── SegmentBreakdown.tsx   # Expandable component-by-component decoder
+├── utils/
+│   ├── export.ts              # RFC 4180 CSV + formula-injection protection + TSV copy
+│   └── __tests__/export.test.ts
+├── validation/
+│   ├── cin.ts                 # CIN component validation & decoding
+│   ├── llpin.ts               # LLPIN validation & decoding
+│   ├── constants.ts           # Authoritative MCA state codes, company types, examples
+│   ├── types.ts               # Shared TypeScript interfaces
+│   ├── index.ts               # Router & batch validator with duplicate detection
+│   └── __tests__/validation.test.ts
+├── __tests__/App.test.tsx     # UI integration tests
+├── test/setup.ts              # Vitest + jest-dom setup
+├── App.tsx
+├── index.css
+└── main.tsx
+docs/
+└── chat-history.md            # Chronological development conversation record
+```
+
+---
+
+## Deployment
+
+**Status:** Awaiting explicit authorization (not yet deployed).
+
+The app builds to a static `dist/` folder with `base: './'` in `vite.config.ts`, making it compatible with free static hosting platforms:
+- **Vercel:** Build command `npm run build`, output directory `dist`
+- **Netlify:** Build command `npm run build`, publish directory `dist`
+- **Cloudflare Pages:** Build command `npm run build`, output directory `dist`
+- **GitHub Pages:** Deploy `dist/` via GitHub Actions workflow
+
+---
+
+## Development History
+
+See [docs/chat-history.md](docs/chat-history.md) for the chronological record of requests, research, architecture decisions, and implementation updates.
