@@ -79,5 +79,15 @@ Researched Ministry of Corporate Affairs (MCA) specifications for CIN and LLPIN 
 ### 6. Final Verification & Deployment Status
 - **Tests (`npm test`):** `3 passed (3)` test files, `29 passed (29)` tests, zero warnings (`validation.test.ts`: 21, `export.test.ts`: 4, `App.test.tsx`: 4).
 - **Build (`npm run build`):** `tsc -b && vite build` succeeded cleanly in `3.60s` (`dist/index.html` 0.79 kB, CSS 31.10 kB, JS 295.75 kB / 86.99 kB gzip).
-- **GitHub Repository / Push Blocker:** `gh` CLI is not installed and no GitHub credentials exist in Windows Credential Manager. All project files are committed locally on branch `main`; remote repository creation and push are awaiting GitHub CLI/auth setup.
+- **Initial Local Commit:** Committed 28 files on branch `main` (`d0e55e6`), excluding `tsconfig.tsbuildinfo` via `.gitignore`.
 - **Deployment status:** **Awaiting authorization** (not deployed).
+
+---
+
+## Turn 2 — GitHub Plugin Connected & Repository Published
+
+- The user installed the official **GitHub** plugin (`antigravity-plugins-official/plugin/github`), connected as **`Khilesh-01`**.
+- Verified authentication with `gh auth status` via the plugin launcher.
+- Confirmed `Khilesh-01/cin-llpin-checker` did not yet exist, then created the public repository: **`https://github.com/Khilesh-01/cin-llpin-checker`**.
+- Updated `docs/chat-history.md`, added `origin` remote, and pushed branch `main` to GitHub.
+- Deployment status remains: **Awaiting authorization** (not deployed).
