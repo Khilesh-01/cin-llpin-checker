@@ -3,8 +3,11 @@ import { Check, Copy, Eraser, ShieldCheck, Sparkles } from 'lucide-react';
 import { CustomCursor } from './components/CustomCursor';
 import { DisclaimerBanner } from './components/DisclaimerBanner';
 import { EmptyState } from './components/EmptyState';
-import { GlassShatterTransition } from './components/GlassShatterTransition';
-import { Header, type ActiveRoute } from './components/Header';
+import {
+  GlassShatterTransition,
+  type ShatterTrigger,
+} from './components/GlassShatterTransition';
+import { Header, type ActiveRoute, type ImpactOrigin } from './components/Header';
 import { HoldToResetButton } from './components/HoldToResetButton';
 import { NotFoundView } from './components/NotFoundView';
 import { ReferenceGuide } from './components/ReferenceGuide';
@@ -73,7 +76,8 @@ export default function App() {
   const initialRoute = useMemo(() => resolveRouteFromLocation(), []);
   const [route, setRoute] = useState<ActiveRoute>(initialRoute.route);
   const [missingPath, setMissingPath] = useState(initialRoute.rawPath);
-  const [shatterKey, setShatterKey] = useState(0);
+  const [shatterTrigger, setShatterTrigger] = useState<ShatterTrigger | null>(null);
+  const shatterCounterRef = useRef(0);
 
   const [input, setInput] = useState('');
   const [batch, setBatch] = useState<BatchValidationOutput | null>(null);
@@ -86,7 +90,6 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const copyrightYear = new Date().getFullYear();
 
-  // Dynamic SEO title & meta description per view
   useEffect(() => {
     if (route === 'validator') {
       setDocumentMeta(
@@ -106,7 +109,6 @@ export default function App() {
     }
   }, [route]);
 
-  // Listen to browser back/forward and hash navigation
   useEffect(() => {
     const syncRoute = () => {
       const resolved = resolveRouteFromLocation();
@@ -128,7 +130,7 @@ export default function App() {
     }
     toastTimerRef.current = window.setTimeout(() => {
       setToast(null);
-    }, 3000);
+    }, 3400);
   }, []);
 
   useEffect(() => {
@@ -140,10 +142,15 @@ export default function App() {
   }, []);
 
   const navigateTo = useCallback(
-    (target: 'validator' | 'reference') => {
+    (target: 'validator' | 'reference', origin?: ImpactOrigin) => {
       if (target === route) return;
       if (!prefersReducedMotion()) {
-        setShatterKey((k) => k + 1);
+        shatterCounterRef.current += 1;
+        setShatterTrigger({
+          key: shatterCounterRef.current,
+          originX: origin?.x ?? 50,
+          originY: origin?.y ?? 20,
+        });
       }
       const nextHash = target === 'reference' ? '#/reference' : '#/';
       if (typeof window !== 'undefined' && window.location.hash !== nextHash) {
@@ -172,7 +179,6 @@ export default function App() {
         return;
       }
 
-      // Run actual validation synchronously FIRST
       const output = validateBatch(textToValidate);
       setBatch(output);
       setRevealKey((k) => k + 1);
@@ -268,69 +274,73 @@ export default function App() {
   }, [batch, showToast]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--bg-main)] text-[var(--fg-primary)] transition-colors duration-200">
+    <div className="flex min-h-screen flex-col bg-[var(--bg-main)] text-[var(--fg-primary)]">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
 
       <CustomCursor />
       <GlassShatterTransition
-        transitionKey={shatterKey}
-        onComplete={() => setShatterKey(0)}
+        trigger={shatterTrigger}
+        onComplete={() => setShatterTrigger(null)}
       />
-      <ValidationOverlay
-        state={overlay}
-        onDismiss={() => setOverlay(null)}
-      />
+      <ValidationOverlay state={overlay} onDismiss={() => setOverlay(null)} />
 
       <Header activeRoute={route} onNavigate={navigateTo} />
 
       <main
         id="main-content"
-        className="mx-auto w-full max-w-7xl flex-1 space-y-5 px-3.5 py-5 sm:px-6 sm:py-7 lg:px-8"
+        className="mx-auto w-full max-w-7xl flex-1 space-y-12 px-4 py-8 sm:space-y-16 sm:px-8 sm:py-14 lg:px-10"
       >
-        <DisclaimerBanner />
-
         {route === 'validator' && (
           <>
-            {/* Expressive Display Hero */}
-            <section aria-label="Introduction" className="space-y-3 py-1 sm:py-2">
-              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.18em]">
-                <span className="pill-accent rounded-full px-2.5 py-0.5">
-                  01 // MCA STRUCTURAL CHECK
+            {/* Monumental, spacious open-canvas Hero */}
+            <section aria-label="Introduction" className="space-y-6 sm:space-y-8">
+              <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.22em]">
+                <span className="pill-accent rounded-full px-3 py-1">
+                  01 · MCA Structural Validator
                 </span>
-                <span className="text-[var(--fg-muted)]">ZERO UPLOAD · CLIENT-SIDE</span>
+                <span className="text-[var(--fg-muted)]">Zero Upload · Client-Side</span>
               </div>
+
               <h1
                 aria-label="CIN & LLPIN Checker"
-                className="hero-title text-[var(--fg-primary)]"
+                className="hero-mega max-w-6xl text-[var(--fg-primary)]"
               >
-                <TextDecode text="CIN & LLPIN" durationMs={560} triggerKey="main-hero" />
-                <span className="text-[var(--accent)]">.</span>{' '}
-                <span className="block text-[0.58em] font-bold tracking-tight text-[var(--fg-secondary)] sm:inline">
-                  CHECKER
-                </span>
+                <TextDecode text="CIN & LLPIN" durationMs={2450} triggerKey="main-hero" />
+                <span className="text-[var(--accent)]">.</span>
               </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">
-                Bulk-validate and decode Indian Corporate Identity Numbers and LLP Identification
-                Numbers instantly with component-level diagnostics and formula-safe CSV export.
-              </p>
-              <div className="editorial-rule" aria-hidden="true" />
+
+              <div className="grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
+                <p className="hero-sub text-[var(--fg-secondary)] lg:col-span-5">
+                  Decode Indian corporate identifiers with calm precision.
+                </p>
+                <div className="space-y-4 lg:col-span-7">
+                  <p className="max-w-2xl text-sm leading-relaxed text-[var(--fg-muted)] sm:text-base">
+                    Bulk-validate 21-character CINs and 8-character LLPINs against documented
+                    Ministry of Corporate Affairs rules—with honest diagnostics, legacy-code
+                    awareness, and formula-safe CSV export.
+                  </p>
+                  <DisclaimerBanner />
+                </div>
+              </div>
+
+              <div className="organic-divider" aria-hidden="true" />
             </section>
 
-            {/* Input Card */}
+            {/* Open, airy Input Studio */}
             <section
               aria-label="Identifier input"
-              className="neo-card rounded-2xl p-4 sm:p-6"
+              className="organic-surface space-y-5 p-6 sm:p-10"
             >
-              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <label
                   htmlFor={textareaId}
-                  className="text-sm font-bold text-[var(--fg-primary)]"
+                  className="hero-sub text-lg text-[var(--fg-primary)] sm:text-xl"
                 >
                   Enter CINs and/or LLPINs (one per line)
                 </label>
-                <span className="font-mono text-xs font-semibold text-[var(--fg-muted)] tabular-nums">
+                <span className="font-mono text-xs font-medium text-[var(--fg-muted)] tabular-nums">
                   {lineStats.nonEmpty} identifier{lineStats.nonEmpty === 1 ? '' : 's'}
                   {lineStats.total > lineStats.nonEmpty
                     ? ` · ${lineStats.total - lineStats.nonEmpty} blank line${
@@ -356,29 +366,29 @@ export default function App() {
                 autoCapitalize="characters"
                 autoComplete="off"
                 placeholder={`L22210MH1995PLC084781\nU72900DL2019OPC345678\nAAA-0001\naas-2513`}
-                className="neo-input w-full resize-y rounded-xl px-3.5 py-3 font-mono text-sm leading-relaxed"
+                className="organic-well w-full resize-y px-5 py-4 font-mono text-sm leading-relaxed"
               />
 
-              <p id={hintId} className="mt-2 text-xs leading-relaxed text-[var(--fg-muted)]">
+              <p id={hintId} className="text-xs leading-relaxed text-[var(--fg-muted)]">
                 Supports mixed CINs and LLPINs, bulk lists, blank lines, duplicates, lowercase
                 input, and leading/trailing spaces. Meaningful internal characters (spaces, missing
                 hyphens) are preserved and flagged. Shortcut:{' '}
-                <kbd className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--fg-primary)]">
+                <kbd className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--fg-primary)]">
                   Ctrl
                 </kbd>
                 +
-                <kbd className="rounded border border-[var(--border-strong)] bg-[var(--bg-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[var(--fg-primary)]">
+                <kbd className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--fg-primary)]">
                   Enter
                 </kbd>
                 .
               </p>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
-                <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={() => handleValidate()}
-                    className="neo-btn neo-btn-accent rounded-xl px-5 py-2.5 text-sm"
+                    className="cin-btn cin-btn-accent px-6 py-3"
                   >
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                     Validate
@@ -387,29 +397,29 @@ export default function App() {
                     type="button"
                     onClick={handleClear}
                     disabled={input.length === 0}
-                    className="neo-btn neo-btn-surface rounded-xl px-3.5 py-2 text-xs sm:text-sm"
+                    className="cin-btn cin-btn-soft px-4 py-2.5"
                   >
-                    <Eraser className="h-4 w-4" aria-hidden="true" />
+                    <Eraser className="h-3.5 w-3.5" aria-hidden="true" />
                     Clear
                   </button>
                   <button
                     type="button"
                     onClick={handleCopyResults}
                     disabled={!batch || batch.results.length === 0}
-                    className="neo-btn neo-btn-surface rounded-xl px-3.5 py-2 text-xs sm:text-sm"
+                    className="cin-btn cin-btn-soft px-4 py-2.5"
                   >
-                    <Copy className="h-4 w-4" aria-hidden="true" />
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     Copy Results
                   </button>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
                     onClick={handleLoadExamples}
-                    className="neo-btn neo-btn-secondary rounded-xl px-3.5 py-2 text-xs sm:text-sm"
+                    className="cin-btn cin-btn-secondary px-5 py-2.5"
                   >
-                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                     Examples
                   </button>
                   <HoldToResetButton
@@ -420,7 +430,6 @@ export default function App() {
               </div>
             </section>
 
-            {/* Results or Empty State */}
             {batch ? (
               <ResultsView
                 batch={batch}
@@ -439,18 +448,20 @@ export default function App() {
         {route === 'not-found' && (
           <NotFoundView
             missingPath={missingPath}
-            onGoHome={() => navigateTo('validator')}
-            onGoReference={() => navigateTo('reference')}
+            onGoHome={(origin) => navigateTo('validator', origin)}
+            onGoReference={(origin) => navigateTo('reference', origin)}
           />
         )}
       </main>
 
-      <footer className="mt-10 border-t-2 border-[var(--border-strong)] bg-[var(--bg-surface)]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3.5 py-5 text-xs text-[var(--fg-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p className="font-medium">
+      <footer className="mt-16 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-8 text-xs text-[var(--fg-muted)] sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
+          <p>
             &copy; {copyrightYear}{' '}
-            <strong className="font-bold text-[var(--fg-primary)]">CIN &amp; LLPIN Checker</strong> ·
-            Structural validation based on documented MCA rules.
+            <strong className="font-semibold text-[var(--fg-primary)]">
+              CIN &amp; LLPIN Checker
+            </strong>{' '}
+            · Structural validation based on documented MCA rules.
           </p>
           <p className="font-mono text-[11px]">
             No data leaves your browser · No backend · No API keys
@@ -463,7 +474,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className={`fixed right-4 bottom-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-xl border-2 px-4 py-2.5 text-sm font-bold shadow-[4px_4px_0_0_var(--shadow-color)] ${
+          className={`fixed right-5 bottom-5 z-50 flex max-w-[calc(100vw-2.5rem)] items-center gap-2.5 rounded-full border px-5 py-3 text-xs font-semibold shadow-[0_18px_40px_-14px_var(--shadow-deep)] backdrop-blur-xl transition-all duration-[1200ms] sm:text-sm ${
             toast.tone === 'success'
               ? 'border-[var(--border-strong)] bg-[var(--secondary)] text-[var(--fg-on-secondary)]'
               : 'border-[var(--status-invalid-border)] bg-[var(--status-invalid-bg)] text-[var(--status-invalid-fg)]'

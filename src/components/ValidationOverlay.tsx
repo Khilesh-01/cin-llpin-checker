@@ -23,7 +23,7 @@ export function ValidationOverlay({ state, onDismiss }: ValidationOverlayProps) 
 
     const timer = window.setTimeout(() => {
       onDismiss();
-    }, 820);
+    }, 2400);
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onDismiss();
@@ -67,7 +67,7 @@ export function ValidationOverlay({ state, onDismiss }: ValidationOverlayProps) 
       onClick={onDismiss}
       className="val-overlay"
     >
-      <div className="val-overlay-card neo-card flex max-w-xs flex-col items-center rounded-2xl px-8 py-6 text-center">
+      <div className="val-overlay-card organic-surface flex max-w-sm flex-col items-center px-10 py-8 text-center">
         <svg
           width="88"
           height="88"

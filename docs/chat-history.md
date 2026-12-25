@@ -137,3 +137,30 @@ Researched Ministry of Corporate Affairs (MCA) specifications for CIN and LLPIN 
 - **`npm run build`:** Clean `tsc -b && vite build` (`dist/index.html` 2.90 kB, CSS 41.07 kB, JS 317.64 kB / 93.30 kB gzip).
 - **Live Browser QA:** Verified Light Mode, Dark Mode + persistence across reload, Validation Passed/Failed overlays, Hold-to-Reset & accessible confirm dialog, Reference Guide, branded 404 route, CSV download, `320x568` / `768x1024` / `1280x800` zero horizontal overflow, and **0 console errors**.
 - **Deployment status:** **Awaiting authorization** (not deployed).
+
+---
+
+## Turn 5 — Cinematic 2–3s Motion, Procedural 3D Glass Shatter, Organic Layout & Font Audit
+
+### 1. Custom Font Availability & Licensing Audit
+- **Bunch Blossoms** (Billy Argel Fonts): Free demo is personal use only; commercial license (~$39 at `billyargel.com`) does not automatically include `@font-face` webfont embedding.
+- **Yosarosa Cursive Tattoo** (GraphicSauce): Free demo is personal use only; paid commercial/webfont license required (UICreative / authorized marketplaces).
+- **Bakula** (ArtiXLabs): Listed as free for commercial use on 1001Fonts, though raw font-file redistribution is prohibited and no open CDN package exists.
+- **Cyber Horizon** (PutraCetol Studio / Shanaf Studio): Free demo is personal use only; paid commercial/webfont license required (PutraCetol / Creative Fabrica / MyFonts).
+- **Approach:** Did not bundle unlicensed or restricted font files. Added documented, commented-out `@font-face` hooks in `src/index.css` referencing `public/fonts/*.woff2`, wired requested font names first in CSS stacks, and loaded legally open (SIL OFL) temporary Google Fonts fallbacks (`Fraunces`, `Kaushan Script`, `Unbounded`, `Space Grotesk`, plus `JetBrains Mono` for identifier legibility).
+
+### 2. Implemented Refinements
+- **Cinematic 2–3s Timing Tokens (`src/index.css`):** Set deliberate settling durations (`--dur-hover: 2100ms`, `--dur-theme: 2400ms`, `--dur-reveal: 2200ms`, `--dur-shatter: 2650ms`) using exponential & spring easing (`--ease-cinematic`, `--ease-spring`). Functional execution remains immediate and non-blocking.
+- **Procedural 3D Glass-Shatter Transition (`src/components/GlassShatterTransition.tsx`):** Replaced flat 9-triangle polygons with a seeded radial/concentric fracture field originating at the exact click coordinates (28–52 irregular shards on desktop, 18–27 on mobile), SVG specular crack web spreading outward, translucent gradient refraction panes (`backdrop-filter: blur(4px) saturate(1.2)`), impact flash, and 3D perspective gravity-fall physics (`~2.65s`). Includes `@supports not (backdrop-filter: ...)` and `prefers-reduced-motion` fallbacks.
+- **Organic, Spacious Layout:** Removed rigid heavy borders across `Header`, `DisclaimerBanner`, `EmptyState`, `ResultsView`, `SegmentBreakdown`, `ReferenceGuide`, `NotFoundView`, `HoldToResetButton`, and `App`. Added generous whitespace, soft translucent glass surfaces, subtle ambient palette aura washes, pill buttons, and open-flow dividers while preserving the exact Light/Dark 60/30/10 palettes.
+- **Monumental Sequential + Per-Letter Scramble Headline (`src/components/TextDecode.tsx`, `src/index.css`):** Enlarged primary `<h1>` to `clamp(2.45rem, 10.6vw, 8.2rem)` with staggered character entrance + brief per-letter glyph scramble (`~2.45s` settle), keeping canonical markup in `.sr-only` and `aria-label="CIN & LLPIN Checker"`.
+
+### 3. Bugs Caught & Fixed During QA
+1. **Nav pill horizontal overflow at `320px`:** Wide `Unbounded` font + full `"Reference Guide"` label pushed the nav pill past `320px` (`335.37px`). Fixed in `src/components/Header.tsx` with compact mobile sizing and responsive `"Reference"` label (`aria-label="Reference Guide"` preserved).
+2. **Mobile vs. desktop `ThemeToggle` state desync:** Two separate `ThemeToggle` instances held local state. Lifted `theme` state into `src/components/Header.tsx` so mobile and desktop switches share a single source of truth.
+
+### 4. Verification Results
+- **`npm test`:** 3/3 test files, **33/33 tests passed** (zero warnings/stderr).
+- **`npm run build`:** Clean `tsc -b && vite build` in `3.69s` (`dist/index.html` 3.16 kB, CSS 46.80 kB, JS 319.85 kB / 94.59 kB gzip).
+- **Live Browser QA (`320x568`, `768x1024`, `1280x800`):** Verified monumental Light Mode hero & fonts, 3D glass-shatter crack web + 28 shards cleanly mounting & unmounting, `Validation Passed` overlay, `Examples`, `Copy Results`, `Download CSV`, `Hold to Reset` + accessible dialog, `Reference Guide`, synced Light/Dark `ThemeToggle`, zero horizontal overflow even at `320px`, and **0 console errors**.
+- **Deployment status:** **Awaiting authorization** (not deployed).

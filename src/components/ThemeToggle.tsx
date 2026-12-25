@@ -23,7 +23,7 @@ export function getInitialTheme(): Theme {
   return 'light';
 }
 
-function applyThemeToDom(next: Theme) {
+export function applyThemeToDom(next: Theme) {
   document.documentElement.dataset.theme = next;
   document.documentElement.style.colorScheme = next;
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -37,16 +37,16 @@ function applyThemeToDom(next: Theme) {
   }
 }
 
-export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(() => getInitialTheme());
+interface ThemeToggleProps {
+  theme: Theme;
+  onThemeChange: (next: Theme) => void;
+}
+
+export function ThemeToggle({ theme, onThemeChange }: ThemeToggleProps) {
   const [knobAnim, setKnobAnim] = useState<'idle' | 'to-dark' | 'to-light'>('idle');
   const [fallbackColor, setFallbackColor] = useState<string | null>(null);
   const buttonRef = useRef<HTMLButtonElement | null>(null);
   const fallbackTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    applyThemeToDom(theme);
-  }, [theme]);
 
   useEffect(() => {
     return () => {
@@ -83,7 +83,7 @@ export function ThemeToggle() {
     if (!reduced && typeof document.startViewTransition === 'function') {
       document.startViewTransition(() => {
         applyThemeToDom(next);
-        setTheme(next);
+        onThemeChange(next);
       });
     } else {
       if (!reduced) {
@@ -93,12 +93,12 @@ export function ThemeToggle() {
         }
         fallbackTimerRef.current = window.setTimeout(() => {
           setFallbackColor(null);
-        }, 560);
+        }, 2480);
       }
       applyThemeToDom(next);
-      setTheme(next);
+      onThemeChange(next);
     }
-  }, [theme]);
+  }, [onThemeChange, theme]);
 
   const isDark = theme === 'dark';
 

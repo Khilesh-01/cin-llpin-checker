@@ -40,8 +40,20 @@ A lightweight, client-side web application for structurally validating and decod
 - **Framework:** React 19 + TypeScript (strict mode)
 - **Build Tool:** Vite 6
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`)
+- **Typography (Temporary Open-License Fallbacks):** `Fraunces` (headlines), `Kaushan Script` (titles/subheadings), `Unbounded` (buttons), `Space Grotesk` (body), `JetBrains Mono` (identifiers/codes) — wired behind CSS variables for the requested custom fonts below
 - **Icons:** Lucide React
 - **Testing:** Vitest + React Testing Library + jsdom
+
+### Custom Font Licensing Status
+
+| Role | Requested Font | Foundry / Author | Licensing Status | Temporary Open-License (SIL OFL) Fallback |
+| :--- | :--- | :--- | :--- | :--- |
+| Headlines | Bunch Blossoms | Billy Argel Fonts | Personal use only free demo; commercial license (~$39 at `billyargel.com`) does not auto-include webfont embedding | `Fraunces` |
+| Titles / Subheadings | Yosarosa Cursive Tattoo | GraphicSauce | Personal use only free demo; paid commercial & webfont license required (UICreative / marketplaces) | `Kaushan Script` |
+| Buttons | Bakula | ArtiXLabs | Free for commercial use on 1001Fonts; direct raw file redistribution restricted; verify `License.txt` before public repo embedding | `Unbounded` |
+| Body Text | Cyber Horizon | PutraCetol Studio | Personal use only free demo; paid commercial & webfont license required (PutraCetol / Creative Fabrica / MyFonts) | `Space Grotesk` (+ `JetBrains Mono` for codes) |
+
+To activate legally licensed versions later, drop `.woff2` files into `public/fonts/` and uncomment the `@font-face` blocks at the top of `src/index.css`.
 
 ---
 
