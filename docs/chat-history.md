@@ -91,3 +91,17 @@ Researched Ministry of Corporate Affairs (MCA) specifications for CIN and LLPIN 
 - Confirmed `Khilesh-01/cin-llpin-checker` did not yet exist, then created the public repository: **`https://github.com/Khilesh-01/cin-llpin-checker`**.
 - Updated `docs/chat-history.md`, added `origin` remote, and pushed branch `main` to GitHub.
 - Deployment status remains: **Awaiting authorization** (not deployed).
+
+---
+
+## Turn 3 — Local QA Verification & Visual Polish Fixes
+
+- Started the local Vite dev server at `http://localhost:5173/` (`npx vite --port 5173 --strictPort`).
+- Ran automated test suite (`3 passed (3)` test files, `29/29` passed, zero warnings) and production build (`tsc -b && vite build`).
+- Executed full live browser QA across desktop (`1280x800`) and mobile (`390x844`):
+  - Verified initial empty state, disclaimer banner, Examples batch (10 items, duplicate/normalized/legacy warning badges), expandable segment breakdown, filter pills & search, Copy Results toast, Download CSV (`cin-llpin-validation-2026-12-25.csv`), Clear, Reset, custom mixed + XSS/malformed/FLLPIN inputs, Reference Guide tab & Telangana search (`TS`/`TG`), mobile stacked cards, and **0 console errors**.
+- **Visual bugs found and fixed:**
+  1. `src/components/ResultsView.tsx`: 21-character CINs wrapped mid-string in the desktop `Original Identifier` column → set `min-w-[215px]` and `whitespace-nowrap` for identifiers `<= 28` chars (preserving `break-all` wrapping for long malformed strings).
+  2. `src/components/EmptyState.tsx`: 6-segment CIN structure diagram wrapped/truncated on desktop and overflowed boxes on mobile → updated to a balanced `md:grid-cols-5` layout (`md:col-span-3` for CIN, `md:col-span-2` for LLPIN) with `grid-cols-3 sm:grid-cols-6` and full non-truncated labels (`NIC Code`, `State/ROC`).
+- Re-ran automated tests (`29/29` passed, zero warnings) and build (`3.51s`), and re-verified both fixes in the browser at `1280x800` and `390x844` with zero overflow, zero truncation, and zero console errors.
+- Committed and pushed fixes to `origin/main` (deployment remains **Awaiting authorization**).

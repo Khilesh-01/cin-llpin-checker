@@ -205,7 +205,7 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
                     <th scope="col" className="w-10 px-3 py-3">
                       <span className="sr-only">Expand</span>
                     </th>
-                    <th scope="col" className="px-3 py-3">
+                    <th scope="col" className="min-w-[215px] px-3 py-3">
                       Original Identifier
                     </th>
                     <th scope="col" className="px-3 py-3">
@@ -269,7 +269,13 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
                                 {result.lineNumber}.
                               </span>
                               <div className="space-y-1">
-                                <code className="block max-w-[230px] break-all font-mono text-xs font-semibold text-slate-900">
+                                <code
+                                  className={`block font-mono text-xs font-semibold text-slate-900 ${
+                                    result.raw.length <= 28
+                                      ? 'whitespace-nowrap'
+                                      : 'max-w-[240px] break-all'
+                                  }`}
+                                >
                                   {result.raw}
                                 </code>
                                 <div className="flex flex-wrap gap-1">
