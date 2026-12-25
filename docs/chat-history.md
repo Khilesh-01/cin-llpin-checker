@@ -164,3 +164,32 @@ Researched Ministry of Corporate Affairs (MCA) specifications for CIN and LLPIN 
 - **`npm run build`:** Clean `tsc -b && vite build` in `3.69s` (`dist/index.html` 3.16 kB, CSS 46.80 kB, JS 319.85 kB / 94.59 kB gzip).
 - **Live Browser QA (`320x568`, `768x1024`, `1280x800`):** Verified monumental Light Mode hero & fonts, 3D glass-shatter crack web + 28 shards cleanly mounting & unmounting, `Validation Passed` overlay, `Examples`, `Copy Results`, `Download CSV`, `Hold to Reset` + accessible dialog, `Reference Guide`, synced Light/Dark `ThemeToggle`, zero horizontal overflow even at `320px`, and **0 console errors**.
 - **Deployment status:** **Awaiting authorization** (not deployed).
+
+---
+
+## Turn 6 — Uploaded Font ZIP Audit & Server-Side MCA API Architecture
+
+### 1. Uploaded Font ZIP Forensic Inspection
+Extracted all 4 uploaded ZIPs into scratch space and inspected bundled licenses, PDFs, `OS/2 fsType` flags, and glyph coverage with Python `fontTools`:
+- **`bunch-blossoms-font.zip`** (`BunchBlossomsPersonalUse-0nA4.ttf`, `209,200 B`): *Personal use only*; **`fsType: 0x2` (restricted embedding)**; prohibits editing/renaming/redistribution; **missing 13 required glyphs** (`-.,&/():@#=+©—`).
+- **`cyber-horizon-font.zip`** (`CyberHorizon-ARAvL.ttf`, `58,948 B`): *Personal use only*; PDF explicitly forbids uploading to the internet, sharing, or editing; complete glyph coverage (`227` glyphs).
+- **`yosarosa-cursive-tattoo-font.zip`** (`YosarosaCursiveTattoo-V49n6.otf`, `34,676 B`): `info.txt` states *Freeware, Non-Commercial* with no web-embedding license; missing `©·—`.
+- **`bakula-font.zip`** (`BakulaRegular-LVMBy.ttf` `61,840 B` / `BakulaRegular-PVwMP.otf` `36,992 B`): Conflicting metadata (`License.txt` permits commercial use but forbids direct file redistribution; `info.txt` states commercial use requires donation; embedded copyright forbids unauthorized distribution); complete glyph coverage (`155` glyphs).
+- **Decision:** None of the 4 font files were committed to the public GitHub repo or converted to WOFF2 (`brotli` is also absent in local Python). Added `public/fonts/local/` to `.gitignore` and kept documented `@font-face` hooks + open-license temporary fallbacks active.
+
+### 2. Server-Side MCA API Infrastructure & Separate UI Statuses
+- Researched official MCA data access: `mca.gov.in` provides no public REST API; **API Setu** (`apisetu.gov.in`) documents `GET /mca/v1/companies/{cin}` with `X-API-KEY` + `Client-ID` (requires approved consumer onboarding).
+- Added modular server-side proxy under `server/`: `types.ts`, `config.ts`, `cache.ts`, `rateLimiter.ts`, `adapters/configurableAdapter.ts`, `adapters/index.ts`, `mcaService.ts`, `index.ts`, plus `tsconfig.server.json` (`npm run build:server`) and `.env.example` (placeholders only).
+- Added zero-secret frontend client (`src/mca/types.ts`, `src/mca/client.ts`).
+- Separated UI columns & details into **Structural** (`Valid` / `Invalid`) and **Official MCA** (`Verified`, `Not Found`, `Not Configured`, `Unavailable`, `Verification Failed`, `Skipped`, `Checking…`) across desktop table, mobile cards, and expanded row breakdown.
+- Added 10 clearly labeled **mocked-provider tests** (`server/__tests__/mcaService.test.ts`: 8 tests, `src/mca/__tests__/client.test.ts`: 2 tests).
+
+### 3. Bug Caught & Fixed in QA
+- Adding the 10th column pushed the desktop table to `1364.68px` inside its `1183.20px` wrapper at `1280x800`. Tightened cell padding/min-widths and badge padding in `src/components/ResultsView.tsx`; re-verified live at **`1183.20px == 1183.20px` (0px overflow)** for both collapsed and expanded rows, with all 21-char CINs still single-line.
+
+### 4. Verification Results
+- **`npm test`:** 5/5 test files, **43/43 tests passed** (zero warnings/stderr).
+- **`npm run build`:** Passed (`tsc -b && vite build` in `3.39s`).
+- **`npm run build:server`:** Passed (`tsc -p tsconfig.server.json`, zero errors) after installing `@types/node` as a devDependency.
+- **Live Browser QA:** Confirmed separate `Structural` / `Official MCA` columns, expanded dual sections, zero `/api/mca/*` requests when unset, zero console errors, `1280x800` exact fit (`0px` overflow), and `320x568` clean mobile cards.
+- **Deployment status:** **Awaiting authorization** (not deployed).

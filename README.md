@@ -53,7 +53,58 @@ A lightweight, client-side web application for structurally validating and decod
 | Buttons | Bakula | ArtiXLabs | Free for commercial use on 1001Fonts; direct raw file redistribution restricted; verify `License.txt` before public repo embedding | `Unbounded` |
 | Body Text | Cyber Horizon | PutraCetol Studio | Personal use only free demo; paid commercial & webfont license required (PutraCetol / Creative Fabrica / MyFonts) | `Space Grotesk` (+ `JetBrains Mono` for codes) |
 
-To activate legally licensed versions later, drop `.woff2` files into `public/fonts/` and uncomment the `@font-face` blocks at the top of `src/index.css`.
+To activate legally licensed versions later, drop `.woff2` files into the gitignored `public/fonts/local/` folder and uncomment the `@font-face` blocks at the top of `src/index.css`.
+
+### Uploaded Font ZIP Inspection Summary (No Files Committed)
+
+| Font ZIP | Format / Weight | `OS/2 fsType` | Missing Key Glyphs | License / Embedding Finding |
+| :--- | :--- | :---: | :--- | :--- |
+| `bunch-blossoms-font.zip` | TTF (`209 KB`), 400 | `0x2` (Restricted) | `-.,&/():@#=+©—` (13 missing) | Personal use only; prohibits modification, renaming, and web redistribution |
+| `cyber-horizon-font.zip` | TTF (`59 KB`), 400 | `0x0` | None | Personal use only; explicitly forbids uploading to the internet or editing |
+| `yosarosa-cursive-tattoo-font.zip` | OTF (`35 KB`), 400 | `0x0` | `©·—` (3 missing) | `info.txt` states Freeware, Non-Commercial; no web-embedding license |
+| `bakula-font.zip` | TTF (`62 KB`) + OTF (`37 KB`), 400 | `0x0` | None | Conflicting metadata (`License.txt` permits commercial use but forbids direct file redistribution; `info.txt` says commercial requires donation; embedded copyright forbids unauthorized distribution) |
+
+*Note: `brotli` is also not installed in the local Python environment, so WOFF2 conversion was not performed.*
+
+---
+
+## Optional Server-Side MCA API Verification Proxy
+
+A modular, fail-closed Node.js/TypeScript verification proxy lives under `server/` and is **disabled by default** until configured via server-side environment variables.
+
+```bash
+# Copy placeholders and configure strictly server-side credentials
+cp .env.example .env
+
+# Compile server-side TypeScript
+npm run build:server
+```
+
+Key architectural guarantees:
+- **Zero frontend secrets:** Credentials live exclusively in server-side env vars (never `VITE_*`).
+- **Separate UI statuses:** Displays `Structural` (`Valid` / `Invalid`) independently from `Official MCA` (`Verified`, `Not Found`, `Not Configured`, `Unavailable`, `Verification Failed`, `Skipped`, `Checking…`).
+- **Provider adapters:** Includes `custom` (configurable endpoint template & header names) and `api-setu` (`GET /mca/v1/companies/{cin}` aligned with API Setu's documented MCA collection path).
+- **Hardening:** Local structural pre-validation (malformed IDs never hit upstream), HTTPS enforcement (plain HTTP allowed only for `localhost`/`127.0.0.1`), `AbortController` timeouts, exponential backoff retries on transient `429`/`5xx`/network failures only, bounded in-memory TTL cache, per-IP sliding-window rate limiting, `32 KB` body cap, and redacted error responses.
+- **Zero background calls when unset:** When `VITE_MCA_PROXY_URL` is empty, the frontend performs zero `/api/mca/*` requests and gracefully shows `Not Configured`.
+
+### Environment Variables (`.env.example`)
+
+| Variable | Scope | Default | Purpose |
+| :--- | :---: | :--- | :--- |
+| `MCA_API_ENABLED` | Server | `false` | Master switch (fails closed unless `true` + base URL + key set) |
+| `MCA_API_PROVIDER` | Server | `custom` | Adapter: `api-setu` or `custom` |
+| `MCA_API_BASE_URL` | Server | *(empty)* | HTTPS base URL of authorized provider |
+| `MCA_API_CIN_PATH` | Server | `/companies/{identifier}` | CIN endpoint path template |
+| `MCA_API_LLPIN_PATH` | Server | *(empty)* | LLPIN endpoint path template (optional) |
+| `MCA_API_KEY` | Server | *(empty)* | Provider API key (secret) |
+| `MCA_CLIENT_ID` | Server | *(empty)* | Provider client ID (optional secret) |
+| `MCA_API_KEY_HEADER` / `MCA_CLIENT_ID_HEADER` | Server | `X-API-KEY` / `Client-ID` | Auth header names |
+| `MCA_TIMEOUT_MS` / `MCA_MAX_RETRIES` | Server | `8000` / `2` | Request timeout & transient retry count |
+| `MCA_CACHE_TTL_MS` / `MCA_CACHE_MAX_ENTRIES` | Server | `300000` / `500` | Bounded TTL cache config |
+| `MCA_RATE_LIMIT_WINDOW_MS` / `MCA_RATE_LIMIT_MAX` | Server | `60000` / `30` | Sliding-window per-IP rate limit |
+| `MCA_MAX_BATCH_SIZE` | Server | `25` | Max identifiers per `/api/mca/verify-batch` call |
+| `MCA_PORT` / `MCA_ALLOWED_ORIGIN` | Server | `8787` / `http://localhost:5173` | Proxy port and CORS origin |
+| `VITE_MCA_PROXY_URL` | Frontend | *(empty)* | Non-secret proxy URL; leave empty for offline mode |
 
 ---
 

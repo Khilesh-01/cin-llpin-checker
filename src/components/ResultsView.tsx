@@ -4,11 +4,16 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  CloudOff,
   Copy,
   Download,
+  Loader2,
   Search,
+  ShieldCheck,
+  ShieldQuestion,
   XCircle,
 } from 'lucide-react';
+import type { McaVerificationResult } from '../mca/types';
 import type { BatchValidationOutput, ValidationResult } from '../validation/types';
 import { SegmentBreakdown } from './SegmentBreakdown';
 
@@ -16,6 +21,7 @@ type FilterKey = 'all' | 'valid' | 'invalid' | 'cin' | 'llp' | 'duplicates' | 'w
 
 interface ResultsViewProps {
   batch: BatchValidationOutput;
+  mcaResults: Map<string, McaVerificationResult>;
   revealKey: number;
   onCopyResults: () => void;
   onDownloadCsv: () => void;
@@ -23,6 +29,7 @@ interface ResultsViewProps {
 
 export function ResultsView({
   batch,
+  mcaResults,
   revealKey,
   onCopyResults,
   onDownloadCsv,
@@ -200,33 +207,36 @@ export function ResultsView({
           <div className="organic-surface hidden overflow-hidden lg:block">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
-                <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--fg-muted)]">
+                <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[var(--fg-muted)]">
                   <tr>
-                    <th scope="col" className="w-12 px-4 py-4">
+                    <th scope="col" className="w-10 px-2.5 py-3.5">
                       <span className="sr-only">Expand</span>
                     </th>
-                    <th scope="col" className="min-w-[225px] px-4 py-4">
+                    <th scope="col" className="min-w-[195px] px-2.5 py-3.5">
                       Original Identifier
                     </th>
-                    <th scope="col" className="px-4 py-4">
-                      Status
+                    <th scope="col" className="px-2.5 py-3.5">
+                      Structural
                     </th>
-                    <th scope="col" className="px-4 py-4">
+                    <th scope="col" className="px-2.5 py-3.5">
+                      Official MCA
+                    </th>
+                    <th scope="col" className="px-2.5 py-3.5">
                       Entity
                     </th>
-                    <th scope="col" className="px-4 py-4">
+                    <th scope="col" className="px-2.5 py-3.5">
                       Listing
                     </th>
-                    <th scope="col" className="px-4 py-4">
+                    <th scope="col" className="px-2.5 py-3.5">
                       State
                     </th>
-                    <th scope="col" className="px-4 py-4">
+                    <th scope="col" className="px-2.5 py-3.5">
                       Year
                     </th>
-                    <th scope="col" className="px-4 py-4">
+                    <th scope="col" className="px-2.5 py-3.5">
                       Company Type
                     </th>
-                    <th scope="col" className="min-w-[240px] px-4 py-4">
+                    <th scope="col" className="min-w-[170px] px-2.5 py-3.5">
                       Validation Details
                     </th>
                   </tr>
@@ -234,7 +244,8 @@ export function ResultsView({
                 <tbody className="divide-y divide-[var(--border-subtle)]">
                   {filteredResults.map((result) => {
                     const isExpanded = expandedKeys.has(result.lineNumber);
-                    const hasSegments = result.segments.length > 0;
+                    const mca = result.isValid ? mcaResults.get(result.normalized) : undefined;
+                    const hasSegments = result.segments.length > 0 || Boolean(mca);
                     return (
                       <Fragment key={result.lineNumber}>
                         <tr
@@ -245,7 +256,7 @@ export function ResultsView({
                               : 'var(--status-invalid-bg)',
                           }}
                         >
-                          <td className="px-4 py-4">
+                          <td className="px-2.5 py-3.5">
                             {hasSegments ? (
                               <button
                                 type="button"
@@ -264,22 +275,22 @@ export function ResultsView({
                               <span className="inline-block w-6" />
                             )}
                           </td>
-                          <td className="px-4 py-4">
-                            <div className="flex items-start gap-2.5">
+                          <td className="px-2.5 py-3.5">
+                            <div className="flex items-start gap-2">
                               <span className="mt-0.5 font-mono text-xs text-[var(--fg-muted)] tabular-nums">
                                 {result.lineNumber}.
                               </span>
-                              <div className="space-y-1.5">
+                              <div className="space-y-1">
                                 <code
                                   className={`block font-mono text-xs font-bold text-[var(--fg-primary)] ${
                                     result.raw.length <= 28
                                       ? 'whitespace-nowrap'
-                                      : 'max-w-[240px] break-all'
+                                      : 'max-w-[220px] break-all'
                                   }`}
                                 >
                                   {result.raw}
                                 </code>
-                                <div className="flex flex-wrap gap-1.5">
+                                <div className="flex flex-wrap gap-1">
                                   {result.wasNormalized && (
                                     <span className="rounded-full bg-[var(--bg-surface-muted)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--fg-primary)]">
                                       Normalized
@@ -294,16 +305,19 @@ export function ResultsView({
                               </div>
                             </div>
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap">
+                          <td className="px-2.5 py-3.5 whitespace-nowrap">
                             <StatusBadge result={result} />
                           </td>
-                          <td className="px-4 py-4 font-medium whitespace-nowrap text-[var(--fg-primary)]">
+                          <td className="px-2.5 py-3.5 whitespace-nowrap">
+                            <McaStatusBadge result={result} mca={mca} />
+                          </td>
+                          <td className="px-2.5 py-3.5 text-xs font-medium whitespace-nowrap text-[var(--fg-primary)]">
                             {result.entityType}
                           </td>
-                          <td className="px-4 py-4 whitespace-nowrap">
+                          <td className="px-2.5 py-3.5 whitespace-nowrap">
                             <ListingBadge status={result.listingStatus} />
                           </td>
-                          <td className="px-4 py-4 font-medium text-[var(--fg-primary)]">
+                          <td className="px-2.5 py-3.5 text-xs font-medium text-[var(--fg-primary)]">
                             <span
                               className={
                                 result.state === 'Not encoded' || result.state === 'Unknown'
@@ -314,7 +328,7 @@ export function ResultsView({
                               {result.state}
                             </span>
                           </td>
-                          <td className="px-4 py-4 font-mono font-semibold whitespace-nowrap tabular-nums">
+                          <td className="px-2.5 py-3.5 font-mono text-xs font-semibold whitespace-nowrap tabular-nums">
                             <span
                               className={
                                 result.yearOfIncorporation === 'Not encoded' ||
@@ -326,7 +340,7 @@ export function ResultsView({
                               {result.yearOfIncorporation}
                             </span>
                           </td>
-                          <td className="px-4 py-4 font-medium">
+                          <td className="px-2.5 py-3.5 text-xs font-medium">
                             <span
                               className={
                                 result.companyType === 'Not applicable' ||
@@ -338,14 +352,14 @@ export function ResultsView({
                               {result.companyType}
                             </span>
                           </td>
-                          <td className="px-4 py-4">
+                          <td className="px-2.5 py-3.5">
                             <IssuesList result={result} />
                           </td>
                         </tr>
                         {isExpanded && hasSegments && (
                           <tr className="bg-[var(--bg-surface-muted)]">
-                            <td colSpan={9} className="px-8 py-6">
-                              <SegmentBreakdown result={result} />
+                            <td colSpan={10} className="px-8 py-6">
+                              <SegmentBreakdown result={result} mca={mca} />
                             </td>
                           </tr>
                         )}
@@ -361,7 +375,8 @@ export function ResultsView({
           <div className="space-y-4 lg:hidden">
             {filteredResults.map((result) => {
               const isExpanded = expandedKeys.has(result.lineNumber);
-              const hasSegments = result.segments.length > 0;
+              const mca = result.isValid ? mcaResults.get(result.normalized) : undefined;
+              const hasSegments = result.segments.length > 0 || Boolean(mca);
               return (
                 <article
                   key={result.lineNumber}
@@ -395,6 +410,14 @@ export function ResultsView({
                   </div>
 
                   <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-[var(--border-subtle)] pt-4 text-xs">
+                    <div className="col-span-2">
+                      <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
+                        Official MCA Verification
+                      </dt>
+                      <dd className="mt-1">
+                        <McaStatusBadge result={result} mca={mca} />
+                      </dd>
+                    </div>
                     <div>
                       <dt className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
                         Entity Type
@@ -458,7 +481,7 @@ export function ResultsView({
                       </button>
                       {isExpanded && (
                         <div className="mt-3 rounded-2xl bg-[var(--bg-surface-muted)] p-4">
-                          <SegmentBreakdown result={result} />
+                          <SegmentBreakdown result={result} mca={mca} />
                         </div>
                       )}
                     </div>
@@ -475,25 +498,112 @@ export function ResultsView({
 
 function StatusBadge({ result }: { result: ValidationResult }) {
   return (
-    <div className="flex flex-col items-start gap-1.5">
+    <div className="flex flex-col items-start gap-1">
       {result.isValid ? (
-        <span className="pill-valid inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-mono text-xs font-bold">
-          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="pill-valid inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold">
+          <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
           Valid
         </span>
       ) : (
-        <span className="pill-invalid inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-mono text-xs font-bold">
-          <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="pill-invalid inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold">
+          <XCircle className="h-3 w-3" aria-hidden="true" />
           Invalid
         </span>
       )}
       {result.warnings.length > 0 && (
-        <span className="pill-warn inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold">
-          <AlertTriangle className="h-3 w-3" aria-hidden="true" />
+        <span className="pill-warn inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold">
+          <AlertTriangle className="h-2.5 w-2.5" aria-hidden="true" />
           {result.warnings.length} note{result.warnings.length === 1 ? '' : 's'}
         </span>
       )}
     </div>
+  );
+}
+
+function McaStatusBadge({
+  result,
+  mca,
+}: {
+  result: ValidationResult;
+  mca?: McaVerificationResult;
+}) {
+  if (!result.isValid) {
+    return (
+      <span
+        title="Malformed identifier — skipped MCA verification"
+        className="font-mono text-[11px] text-[var(--fg-muted)]"
+      >
+        Skipped
+      </span>
+    );
+  }
+
+  const status = mca?.status ?? 'not_configured';
+
+  if (status === 'loading') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-strong)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--fg-muted)]">
+        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+        Checking…
+      </span>
+    );
+  }
+
+  if (status === 'verified') {
+    return (
+      <span
+        title={mca?.message}
+        className="pill-valid inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold"
+      >
+        <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+        Verified
+      </span>
+    );
+  }
+
+  if (status === 'not_found') {
+    return (
+      <span
+        title={mca?.message}
+        className="pill-warn inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold"
+      >
+        <ShieldQuestion className="h-3 w-3" aria-hidden="true" />
+        Not Found
+      </span>
+    );
+  }
+
+  if (status === 'unavailable') {
+    return (
+      <span
+        title={mca?.message}
+        className="pill-warn inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold"
+      >
+        <CloudOff className="h-3 w-3" aria-hidden="true" />
+        Unavailable
+      </span>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <span
+        title={mca?.message}
+        className="pill-invalid inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold"
+      >
+        <XCircle className="h-3 w-3" aria-hidden="true" />
+        Verification Failed
+      </span>
+    );
+  }
+
+  return (
+    <span
+      title={mca?.message ?? 'Official MCA API verification is not configured on this server.'}
+      className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-strong)] px-2 py-0.5 font-mono text-[10px] font-medium whitespace-nowrap text-[var(--fg-muted)]"
+    >
+      Not Configured
+    </span>
   );
 }
 

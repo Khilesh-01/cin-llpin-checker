@@ -17,6 +17,12 @@ import {
   ValidationOverlay,
   type ValidationOverlayState,
 } from './components/ValidationOverlay';
+import {
+  buildNotConfiguredResult,
+  getMcaProxyUrl,
+  verifyBatchWithMcaProxy,
+} from './mca/client';
+import type { McaVerificationResult } from './mca/types';
 import { downloadCsvFile, resultsToTsv } from './utils/export';
 import { prefersReducedMotion } from './utils/motion';
 import {
@@ -81,6 +87,7 @@ export default function App() {
 
   const [input, setInput] = useState('');
   const [batch, setBatch] = useState<BatchValidationOutput | null>(null);
+  const [mcaResults, setMcaResults] = useState<Map<string, McaVerificationResult>>(new Map());
   const [revealKey, setRevealKey] = useState(0);
   const [overlay, setOverlay] = useState<ValidationOverlayState>(null);
   const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
@@ -88,6 +95,7 @@ export default function App() {
   const textareaId = useId();
   const hintId = useId();
   const toastTimerRef = useRef<number | null>(null);
+  const mcaRequestSeqRef = useRef(0);
   const copyrightYear = new Date().getFullYear();
 
   useEffect(() => {
@@ -183,6 +191,43 @@ export default function App() {
       setBatch(output);
       setRevealKey((k) => k + 1);
 
+      // Step 3+: Trigger official MCA verification ONLY for structurally valid identifiers
+      const validIds = Array.from(
+        new Set(output.results.filter((r) => r.isValid).map((r) => r.normalized)),
+      );
+      const requestSeq = mcaRequestSeqRef.current + 1;
+      mcaRequestSeqRef.current = requestSeq;
+
+      const proxyUrl = getMcaProxyUrl();
+      if (!proxyUrl || validIds.length === 0) {
+        const nextMap = new Map<string, McaVerificationResult>();
+        for (const id of validIds) {
+          nextMap.set(id, buildNotConfiguredResult(id));
+        }
+        setMcaResults(nextMap);
+      } else {
+        const loadingMap = new Map<string, McaVerificationResult>();
+        for (const id of validIds) {
+          loadingMap.set(id, {
+            identifier: id,
+            status: 'loading',
+            isLiveVerification: false,
+            entity: null,
+            message: 'Checking configured MCA verification service…',
+            provider: null,
+            checkedAt: new Date().toISOString(),
+            cached: false,
+          });
+        }
+        setMcaResults(loadingMap);
+
+        void verifyBatchWithMcaProxy(validIds, { proxyUrl }).then((resolvedMap) => {
+          if (mcaRequestSeqRef.current === requestSeq) {
+            setMcaResults(resolvedMap);
+          }
+        });
+      }
+
       const { validCount, invalidCount, totalChecked } = output.summary;
 
       if (!showOverlay || prefersReducedMotion()) {
@@ -224,8 +269,10 @@ export default function App() {
   }, []);
 
   const handleConfirmReset = useCallback(() => {
+    mcaRequestSeqRef.current += 1;
     setInput('');
     setBatch(null);
+    setMcaResults(new Map());
     setOverlay(null);
     showToast('Input and results cleared.');
   }, [showToast]);
@@ -433,6 +480,7 @@ export default function App() {
             {batch ? (
               <ResultsView
                 batch={batch}
+                mcaResults={mcaResults}
                 revealKey={revealKey}
                 onCopyResults={handleCopyResults}
                 onDownloadCsv={handleDownloadCsv}

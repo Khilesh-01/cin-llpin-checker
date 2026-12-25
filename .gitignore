@@ -12,8 +12,12 @@ node_modules
 # Build output
 dist
 dist-ssr
+dist-server
 *.local
 *.tsbuildinfo
+
+# Local-only licensed font files (never commit restricted fonts)
+public/fonts/local/
 
 # Editor / OS
 .vscode/*

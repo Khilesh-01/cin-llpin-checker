@@ -5,33 +5,34 @@
  *
  * The requested fonts (Bunch Blossoms, Yosarosa Cursive Tattoo, Cyber Horizon)
  * require paid commercial/webfont licenses, and Bakula prohibits direct raw
- * font-file redistribution. Place legally licensed .woff2 files in public/fonts/
- * and uncomment the blocks below to activate them directly:
+ * font-file redistribution. Place legally licensed .woff2 files in the gitignored
+ * `public/fonts/local/` folder and uncomment the blocks below for local testing
+ * or private licensed deployment:
  *
  * @font-face {
  *   font-family: 'Bunch Blossoms';
- *   src: url('/fonts/bunch-blossoms.woff2') format('woff2');
+ *   src: url('/fonts/local/bunch-blossoms.woff2') format('woff2');
  *   font-weight: 400 900;
  *   font-style: normal;
  *   font-display: swap;
  * }
  * @font-face {
  *   font-family: 'Yosarosa Cursive Tattoo';
- *   src: url('/fonts/yosarosa-cursive-tattoo.woff2') format('woff2');
+ *   src: url('/fonts/local/yosarosa-cursive-tattoo.woff2') format('woff2');
  *   font-weight: 400 700;
  *   font-style: normal;
  *   font-display: swap;
  * }
  * @font-face {
  *   font-family: 'Bakula';
- *   src: url('/fonts/bakula.woff2') format('woff2');
+ *   src: url('/fonts/local/bakula.woff2') format('woff2');
  *   font-weight: 400 700;
  *   font-style: normal;
  *   font-display: swap;
  * }
  * @font-face {
  *   font-family: 'Cyber Horizon';
- *   src: url('/fonts/cyber-horizon.woff2') format('woff2');
+ *   src: url('/fonts/local/cyber-horizon.woff2') format('woff2');
  *   font-weight: 400 700;
  *   font-style: normal;
  *   font-display: swap;
