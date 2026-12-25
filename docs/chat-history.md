@@ -105,3 +105,35 @@ Researched Ministry of Corporate Affairs (MCA) specifications for CIN and LLPIN 
   2. `src/components/EmptyState.tsx`: 6-segment CIN structure diagram wrapped/truncated on desktop and overflowed boxes on mobile → updated to a balanced `md:grid-cols-5` layout (`md:col-span-3` for CIN, `md:col-span-2` for LLPIN) with `grid-cols-3 sm:grid-cols-6` and full non-truncated labels (`NIC Code`, `State/ROC`).
 - Re-ran automated tests (`29/29` passed, zero warnings) and build (`3.51s`), and re-verified both fixes in the browser at `1280x800` and `390x844` with zero overflow, zero truncation, and zero console errors.
 - Committed and pushed fixes to `origin/main` (deployment remains **Awaiting authorization**).
+
+---
+
+## Turn 4 — Gen Z Neo-Editorial Redesign & Interactive Motion Upgrade
+
+### Key Design & Engineering Changes
+- **Color System (60/30/10 CSS Variables):**
+  - Light Mode: Tahini Cream `#EADBBF` (60%), Loden Green `#233A2B` (30%), Vermilion Laser `#FF3B1A` (10%) with WCAG-safe text/accent tokens (`#BD250C` accent text, `#180D0B` on accent).
+  - Dark Mode: Smoked Plum `#2A1E2B` (60%), Oyster Silver `#C8C3BD` (30%), Glacier Neon `#00E0EE` (10%) with high-contrast text (`#3EEAF5`, `#132024`).
+- **Typography:** `Syne` (expressive display headlines), `Space Grotesk` (readable UI/body), and `JetBrains Mono` (identifiers, codes, badges) loaded with instant local fallbacks and zero CLS.
+- **Theme Toggle (`src/components/ThemeToggle.tsx`):** No-flash inline theme initializer in `index.html`, `localStorage` persistence, system preference respect, squash-and-stretch toggle knob keyframes, and radial ink-wipe transition originating from the button center using View Transitions API (with CSS radial fallback).
+- **Motion & Tactile Controls:**
+  - `src/components/TextDecode.tsx`: Text-scramble effect preserving canonical text inside `.sr-only` (and explicit `aria-label` on `<h1>`).
+  - `src/components/ValidationOverlay.tsx`: Translucent blurred overlay running real validation first and drawing/filling a checkmark (success), exclamation mark (partial), or X mark (all invalid).
+  - `src/components/HoldToResetButton.tsx`: 1.05s hold-to-confirm Reset with sweeping progress fill, drain-back on early release, keyboard hold support, and single-click accessible confirmation popover alternative.
+  - `src/components/GlassShatterTransition.tsx`: Pure-CSS 9-shard polygon fracture transition for meaningful route switches (`Validator` ↔ `Reference Guide` ↔ `404`).
+  - `src/components/CustomCursor.tsx`: Fine-pointer-only ring cursor accent preserving the native OS cursor.
+  - Complete `@media (prefers-reduced-motion: reduce)` handling across all animations.
+- **SEO, Favicon & 404:** Custom `public/favicon.svg`, dynamic `<title>`, meta description, canonical URL, Open Graph/Twitter tags, dynamic copyright year (`new Date().getFullYear()`), skip-to-content link, clickable logo linking home, and branded `src/components/NotFoundView.tsx` for unknown routes.
+- **Preserved 100% of MCA validation logic** (`src/validation/*`) and **CSV/TSV export security** (`src/utils/export.ts`).
+
+### Bugs Caught & Fixed During Redesign Verification
+1. `src/components/ThemeToggle.tsx`: Removed redundant `ViewTransitionDocument` interface conflicting with TypeScript 5.8's built-in `Document.startViewTransition` type.
+2. `src/test/setup.ts`: Stubbed `window.scrollTo` in jsdom to eliminate noisy `Not implemented` stderr traces.
+3. `index.html`: Removed relative `<link rel="canonical" href="./" />` (which triggered Vite `EISDIR` during HTML bundling) and set canonical URL dynamically in `src/App.tsx` on HTTP/HTTPS origins.
+4. `src/App.tsx`: Added explicit `aria-label="CIN & LLPIN Checker"` on the display `<h1>` after live accessibility tree inspection noted the nested animated text segment.
+
+### Verification Results
+- **`npm test`:** 3/3 test files, **33/33 tests passed** (zero warnings/stderr).
+- **`npm run build`:** Clean `tsc -b && vite build` (`dist/index.html` 2.90 kB, CSS 41.07 kB, JS 317.64 kB / 93.30 kB gzip).
+- **Live Browser QA:** Verified Light Mode, Dark Mode + persistence across reload, Validation Passed/Failed overlays, Hold-to-Reset & accessible confirm dialog, Reference Guide, branded 404 route, CSV download, `320x568` / `768x1024` / `1280x800` zero horizontal overflow, and **0 console errors**.
+- **Deployment status:** **Awaiting authorization** (not deployed).

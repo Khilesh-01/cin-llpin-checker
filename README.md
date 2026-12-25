@@ -8,6 +8,17 @@ A lightweight, client-side web application for structurally validating and decod
 
 ## Features
 
+- **Expressive Light & Dark Themes (60/30/10 System):**
+  - **Light Mode:** Tahini Cream (`#EADBBF`), Loden Green (`#233A2B`), Vermilion Laser (`#FF3B1A`).
+  - **Dark Mode:** Smoked Plum (`#2A1E2B`), Oyster Silver (`#C8C3BD`), Glacier Neon (`#00E0EE`).
+  - Persists user choice in `localStorage`, respects `prefers-color-scheme` on first visit, prevents initial theme flash, and animates switches with a **squash-and-stretch knob** plus a **radial ink-wipe** originating from the toggle button (View Transitions API + CSS fallback).
+- **Signature Interactions & Motion (Reduced-Motion Safe):**
+  - **Text-decode scramble** on display headings with `sr-only` canonical text for SEO and screen readers.
+  - **Validation feedback overlay** that runs real validation first and draws/fills an SVG checkmark (all valid), warning mark (partial), or X mark (all invalid)—never showing a misleading success state.
+  - **Hold-to-confirm Reset** (`1050ms` hold with sweeping progress bar & smooth drain-back on early release), plus an adjacent single-click accessible confirmation dialog alternative.
+  - **Glass-shatter view transitions** using lightweight pure-CSS polygon shards exclusively on route switches (`Validator` ↔ `Reference Guide` ↔ `404`).
+  - **Subtle custom cursor ring** on fine-pointer desktop devices (preserves the native cursor; disabled on touch devices and under `prefers-reduced-motion`).
+- **SEO, Routing & Brand Assets:** Dynamic per-view `<title>`, meta description, canonical URL, Open Graph/Twitter metadata, custom SVG favicon (`public/favicon.svg`), dynamic copyright year, clickable logo linking home, and a branded functional `404` route.
 - **Bulk & Mixed Validation:** Validate CINs, LLPINs, or mixed lists one per line, safely skipping blank lines and flagging duplicate identifiers with their first-seen line number.
 - **Safe Normalization:** Automatically trims leading/trailing whitespace and uppercases input for rule checks while preserving the original entered value and never silently altering meaningful characters (e.g., internal spaces or missing hyphens).
 - **Precise, Component-Level Errors:** Reports every problematic field and position (e.g., listing status, NIC industry code, state/ROC code, incorporation year, company classification, registration sequence, or LLPIN hyphen separator).

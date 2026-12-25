@@ -16,11 +16,17 @@ type FilterKey = 'all' | 'valid' | 'invalid' | 'cin' | 'llp' | 'duplicates' | 'w
 
 interface ResultsViewProps {
   batch: BatchValidationOutput;
+  revealKey: number;
   onCopyResults: () => void;
   onDownloadCsv: () => void;
 }
 
-export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsViewProps) {
+export function ResultsView({
+  batch,
+  revealKey,
+  onCopyResults,
+  onDownloadCsv,
+}: ResultsViewProps) {
   const [filter, setFilter] = useState<FilterKey>('all');
   const [query, setQuery] = useState('');
   const [expandedKeys, setExpandedKeys] = useState<Set<number>>(new Set());
@@ -69,49 +75,40 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
     });
   };
 
-  const filterPills: { key: FilterKey; label: string; count: number; accent: string }[] = [
-    { key: 'all', label: 'All', count: summary.totalChecked, accent: 'slate' },
-    { key: 'valid', label: 'Valid', count: summary.validCount, accent: 'emerald' },
-    { key: 'invalid', label: 'Invalid', count: summary.invalidCount, accent: 'rose' },
-    { key: 'cin', label: 'CIN', count: summary.cinCount, accent: 'indigo' },
-    { key: 'llp', label: 'LLP', count: summary.llpinCount, accent: 'sky' },
-    { key: 'duplicates', label: 'Duplicates', count: summary.duplicateCount, accent: 'amber' },
-    { key: 'warnings', label: 'Warnings', count: summary.warningCount, accent: 'amber' },
+  const filterPills: { key: FilterKey; label: string; count: number }[] = [
+    { key: 'all', label: 'All', count: summary.totalChecked },
+    { key: 'valid', label: 'Valid', count: summary.validCount },
+    { key: 'invalid', label: 'Invalid', count: summary.invalidCount },
+    { key: 'cin', label: 'CIN', count: summary.cinCount },
+    { key: 'llp', label: 'LLP', count: summary.llpinCount },
+    { key: 'duplicates', label: 'Duplicates', count: summary.duplicateCount },
+    { key: 'warnings', label: 'Warnings', count: summary.warningCount },
   ];
 
-  const getPillClass = (key: FilterKey, accent: string) => {
-    const active = filter === key;
-    if (active) {
-      if (accent === 'emerald') return 'border-emerald-700 bg-emerald-700 text-white';
-      if (accent === 'rose') return 'border-rose-700 bg-rose-700 text-white';
-      if (accent === 'indigo') return 'border-indigo-700 bg-indigo-700 text-white';
-      if (accent === 'sky') return 'border-sky-700 bg-sky-700 text-white';
-      if (accent === 'amber') return 'border-amber-600 bg-amber-600 text-white';
-      return 'border-slate-900 bg-slate-900 text-white';
-    }
-    return 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
-  };
-
   return (
-    <section aria-label="Validation results" className="space-y-4">
+    <section
+      key={revealKey}
+      aria-label="Validation results"
+      className="results-reveal space-y-4"
+    >
       {batch.truncated && (
         <div
           role="alert"
-          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          className="rounded-xl border-2 border-[var(--status-warn-border)] bg-[var(--status-warn-bg)] px-4 py-3 text-sm text-[var(--status-warn-fg)]"
         >
           Input exceeded the client-side safety limit. Only the first{' '}
           <strong className="tabular-nums">{batch.maxLinesLimit}</strong> lines were processed.
         </div>
       )}
 
-      {/* Summary Bar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5">
+      {/* Summary & Filters Card */}
+      <div className="neo-card rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="space-y-1">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="font-display text-lg font-extrabold tracking-tight text-[var(--fg-primary)] sm:text-xl">
               Validation Results
             </h2>
-            <p className="text-xs text-slate-600 tabular-nums">
+            <p className="font-mono text-xs text-[var(--fg-muted)] tabular-nums">
               {summary.totalChecked} identifier{summary.totalChecked === 1 ? '' : 's'} checked
               {summary.blankLinesSkipped > 0
                 ? ` · ${summary.blankLinesSkipped} blank line${summary.blankLinesSkipped === 1 ? '' : 's'} skipped`
@@ -122,11 +119,11 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={onCopyResults}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              className="neo-btn neo-btn-surface rounded-lg px-3 py-1.5 text-xs sm:text-sm"
             >
               <Copy className="h-4 w-4" aria-hidden="true" />
               Copy Results
@@ -134,7 +131,7 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
             <button
               type="button"
               onClick={onDownloadCsv}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+              className="neo-btn neo-btn-secondary rounded-lg px-3.5 py-1.5 text-xs sm:text-sm"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               Download CSV
@@ -142,29 +139,32 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
           </div>
         </div>
 
-        {/* Filter pills + search */}
         <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div role="group" aria-label="Filter results" className="flex flex-wrap gap-1.5">
-            {filterPills.map((pill) => (
-              <button
-                key={pill.key}
-                type="button"
-                aria-pressed={filter === pill.key}
-                onClick={() => setFilter(pill.key)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${getPillClass(
-                  pill.key,
-                  pill.accent,
-                )}`}
-              >
-                <span>{pill.label}</span>
-                <span className="tabular-nums opacity-80">{pill.count}</span>
-              </button>
-            ))}
+            {filterPills.map((pill) => {
+              const active = filter === pill.key;
+              return (
+                <button
+                  key={pill.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(pill.key)}
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 px-3 py-1 font-mono text-xs font-bold transition-all ${
+                    active
+                      ? 'border-[var(--border-strong)] bg-[var(--accent)] text-[var(--fg-on-accent)] shadow-[2px_2px_0_0_var(--shadow-color)]'
+                      : 'border-[var(--border-strong)] bg-[var(--bg-surface-strong)] text-[var(--fg-primary)] hover:bg-[var(--bg-surface-muted)]'
+                  }`}
+                >
+                  <span>{pill.label}</span>
+                  <span className="tabular-nums opacity-85">{pill.count}</span>
+                </button>
+              );
+            })}
           </div>
 
           <div className="relative w-full md:w-64">
             <Search
-              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--fg-muted)]"
               aria-hidden="true"
             />
             <input
@@ -173,7 +173,7 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter results…"
               aria-label="Filter validation results"
-              className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-3 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 focus:outline-none"
+              className="neo-input w-full rounded-lg py-1.5 pr-3 pl-9 text-sm"
             />
           </div>
         </div>
@@ -181,7 +181,7 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
 
       {/* Results body */}
       {filteredResults.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600 shadow-xs">
+        <div className="neo-card rounded-2xl p-8 text-center text-sm text-[var(--fg-muted)]">
           No results match the current filter.{' '}
           <button
             type="button"
@@ -189,7 +189,7 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
               setFilter('all');
               setQuery('');
             }}
-            className="font-medium text-indigo-700 underline underline-offset-2 hover:text-indigo-900"
+            className="cursor-pointer font-bold text-[var(--accent-text)] underline underline-offset-2"
           >
             Show all {summary.totalChecked} rows
           </button>
@@ -197,15 +197,15 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
       ) : (
         <>
           {/* Desktop Table */}
-          <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs lg:block">
+          <div className="neo-card hidden overflow-hidden rounded-2xl lg:block">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">
+                <thead className="border-b-2 border-[var(--border-strong)] bg-[var(--secondary)] font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--fg-on-secondary)]">
                   <tr>
                     <th scope="col" className="w-10 px-3 py-3">
                       <span className="sr-only">Expand</span>
                     </th>
-                    <th scope="col" className="min-w-[215px] px-3 py-3">
+                    <th scope="col" className="min-w-[220px] px-3 py-3">
                       Original Identifier
                     </th>
                     <th scope="col" className="px-3 py-3">
@@ -226,23 +226,24 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
                     <th scope="col" className="px-3 py-3">
                       Company Type
                     </th>
-                    <th scope="col" className="min-w-[240px] px-3 py-3">
+                    <th scope="col" className="min-w-[230px] px-3 py-3">
                       Validation Details
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y-2 divide-[var(--border-subtle)]">
                   {filteredResults.map((result) => {
                     const isExpanded = expandedKeys.has(result.lineNumber);
                     const hasSegments = result.segments.length > 0;
                     return (
                       <Fragment key={result.lineNumber}>
                         <tr
-                          className={`align-top transition-colors ${
-                            result.isValid
-                              ? 'bg-white hover:bg-slate-50/80'
-                              : 'bg-rose-50/30 hover:bg-rose-50/60'
-                          }`}
+                          className="align-top transition-colors"
+                          style={{
+                            backgroundColor: result.isValid
+                              ? 'var(--bg-surface)'
+                              : 'var(--status-invalid-bg)',
+                          }}
                         >
                           <td className="px-3 py-3.5">
                             {hasSegments ? (
@@ -251,7 +252,7 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
                                 onClick={() => toggleExpanded(result.lineNumber)}
                                 aria-expanded={isExpanded}
                                 aria-label={`${isExpanded ? 'Collapse' : 'Expand'} breakdown for line ${result.lineNumber}`}
-                                className="rounded p-1 text-slate-500 hover:bg-slate-200/70 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                                className="cursor-pointer rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface-strong)] p-1 text-[var(--fg-primary)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--fg-on-accent)]"
                               >
                                 {isExpanded ? (
                                   <ChevronDown className="h-4 w-4" aria-hidden="true" />
@@ -265,12 +266,12 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
                           </td>
                           <td className="px-3 py-3.5">
                             <div className="flex items-start gap-2">
-                              <span className="mt-0.5 text-xs text-slate-400 tabular-nums">
+                              <span className="mt-0.5 font-mono text-xs font-bold text-[var(--fg-muted)] tabular-nums">
                                 {result.lineNumber}.
                               </span>
                               <div className="space-y-1">
                                 <code
-                                  className={`block font-mono text-xs font-semibold text-slate-900 ${
+                                  className={`block font-mono text-xs font-bold text-[var(--fg-primary)] ${
                                     result.raw.length <= 28
                                       ? 'whitespace-nowrap'
                                       : 'max-w-[240px] break-all'
@@ -280,12 +281,12 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
                                 </code>
                                 <div className="flex flex-wrap gap-1">
                                   {result.wasNormalized && (
-                                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                                    <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--fg-primary)]">
                                       Normalized
                                     </span>
                                   )}
                                   {result.isDuplicate && (
-                                    <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                                    <span className="pill-warn rounded px-1.5 py-0.5 font-mono text-[10px] font-bold">
                                       Duplicate of #{result.duplicateOfLine}
                                     </span>
                                   )}
@@ -296,42 +297,42 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
                           <td className="px-3 py-3.5 whitespace-nowrap">
                             <StatusBadge result={result} />
                           </td>
-                          <td className="px-3 py-3.5 whitespace-nowrap text-slate-800">
+                          <td className="px-3 py-3.5 font-medium whitespace-nowrap text-[var(--fg-primary)]">
                             {result.entityType}
                           </td>
                           <td className="px-3 py-3.5 whitespace-nowrap">
                             <ListingBadge status={result.listingStatus} />
                           </td>
-                          <td className="px-3 py-3.5 text-slate-800">
+                          <td className="px-3 py-3.5 font-medium text-[var(--fg-primary)]">
                             <span
                               className={
                                 result.state === 'Not encoded' || result.state === 'Unknown'
-                                  ? 'text-slate-500'
+                                  ? 'text-[var(--fg-muted)]'
                                   : ''
                               }
                             >
                               {result.state}
                             </span>
                           </td>
-                          <td className="px-3 py-3.5 whitespace-nowrap tabular-nums">
+                          <td className="px-3 py-3.5 font-mono font-semibold whitespace-nowrap tabular-nums">
                             <span
                               className={
                                 result.yearOfIncorporation === 'Not encoded' ||
                                 result.yearOfIncorporation === 'Unknown'
-                                  ? 'text-slate-500'
-                                  : 'text-slate-800'
+                                  ? 'text-[var(--fg-muted)]'
+                                  : 'text-[var(--fg-primary)]'
                               }
                             >
                               {result.yearOfIncorporation}
                             </span>
                           </td>
-                          <td className="px-3 py-3.5">
+                          <td className="px-3 py-3.5 font-medium">
                             <span
                               className={
                                 result.companyType === 'Not applicable' ||
                                 result.companyType === 'Unknown'
-                                  ? 'text-slate-500'
-                                  : 'text-slate-800'
+                                  ? 'text-[var(--fg-muted)]'
+                                  : 'text-[var(--fg-primary)]'
                               }
                             >
                               {result.companyType}
@@ -342,7 +343,7 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
                           </td>
                         </tr>
                         {isExpanded && hasSegments && (
-                          <tr className="bg-slate-50/90">
+                          <tr className="bg-[var(--bg-surface-muted)]">
                             <td colSpan={9} className="px-6 py-4">
                               <SegmentBreakdown result={result} />
                             </td>
@@ -364,62 +365,73 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
               return (
                 <article
                   key={result.lineNumber}
-                  className={`rounded-2xl border p-4 shadow-xs ${
-                    result.isValid
-                      ? 'border-slate-200 bg-white'
-                      : 'border-rose-200 bg-rose-50/30'
-                  }`}
+                  className="neo-card rounded-2xl p-4"
+                  style={{
+                    backgroundColor: result.isValid
+                      ? 'var(--bg-surface)'
+                      : 'var(--status-invalid-bg)',
+                  }}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-1.5 text-xs text-slate-500 tabular-nums">
+                      <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] font-semibold text-[var(--fg-muted)] tabular-nums">
                         <span>Line {result.lineNumber}</span>
                         {result.wasNormalized && (
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+                          <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--fg-primary)]">
                             Normalized
                           </span>
                         )}
                         {result.isDuplicate && (
-                          <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                          <span className="pill-warn rounded px-1.5 py-0.5 text-[10px] font-bold">
                             Dup of #{result.duplicateOfLine}
                           </span>
                         )}
                       </div>
-                      <code className="block break-all font-mono text-sm font-semibold text-slate-900">
+                      <code className="block break-all font-mono text-sm font-bold text-[var(--fg-primary)]">
                         {result.raw}
                       </code>
                     </div>
                     <StatusBadge result={result} />
                   </div>
 
-                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-slate-200/80 pt-3 text-xs">
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t-2 border-[var(--border-subtle)] pt-3 text-xs">
                     <div>
-                      <dt className="text-slate-500">Entity Type</dt>
-                      <dd className="font-medium text-slate-900">{result.entityType}</dd>
+                      <dt className="font-mono text-[10px] uppercase text-[var(--fg-muted)]">
+                        Entity Type
+                      </dt>
+                      <dd className="font-bold text-[var(--fg-primary)]">{result.entityType}</dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">Listing Status</dt>
+                      <dt className="font-mono text-[10px] uppercase text-[var(--fg-muted)]">
+                        Listing
+                      </dt>
                       <dd className="mt-0.5">
                         <ListingBadge status={result.listingStatus} />
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">State</dt>
-                      <dd className="font-medium text-slate-900">{result.state}</dd>
+                      <dt className="font-mono text-[10px] uppercase text-[var(--fg-muted)]">
+                        State
+                      </dt>
+                      <dd className="font-bold text-[var(--fg-primary)]">{result.state}</dd>
                     </div>
                     <div>
-                      <dt className="text-slate-500">Year</dt>
-                      <dd className="font-medium text-slate-900 tabular-nums">
+                      <dt className="font-mono text-[10px] uppercase text-[var(--fg-muted)]">
+                        Year
+                      </dt>
+                      <dd className="font-mono font-bold text-[var(--fg-primary)] tabular-nums">
                         {result.yearOfIncorporation}
                       </dd>
                     </div>
                     <div className="col-span-2">
-                      <dt className="text-slate-500">Company Type</dt>
-                      <dd className="font-medium text-slate-900">{result.companyType}</dd>
+                      <dt className="font-mono text-[10px] uppercase text-[var(--fg-muted)]">
+                        Company Type
+                      </dt>
+                      <dd className="font-bold text-[var(--fg-primary)]">{result.companyType}</dd>
                     </div>
                   </dl>
 
-                  <div className="mt-3 border-t border-slate-200/80 pt-3">
+                  <div className="mt-3 border-t-2 border-[var(--border-subtle)] pt-3">
                     <IssuesList result={result} />
                   </div>
 
@@ -429,7 +441,7 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
                         type="button"
                         onClick={() => toggleExpanded(result.lineNumber)}
                         aria-expanded={isExpanded}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:text-indigo-900"
+                        className="inline-flex cursor-pointer items-center gap-1 font-mono text-xs font-bold text-[var(--accent-text)] hover:underline"
                       >
                         {isExpanded ? (
                           <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -439,7 +451,7 @@ export function ResultsView({ batch, onCopyResults, onDownloadCsv }: ResultsView
                         {isExpanded ? 'Hide' : 'View'} segment breakdown
                       </button>
                       {isExpanded && (
-                        <div className="mt-3 rounded-xl bg-slate-50 p-3">
+                        <div className="mt-3 rounded-xl border-2 border-[var(--border-subtle)] bg-[var(--bg-surface-muted)] p-3">
                           <SegmentBreakdown result={result} />
                         </div>
                       )}
@@ -459,18 +471,18 @@ function StatusBadge({ result }: { result: ValidationResult }) {
   return (
     <div className="flex flex-col items-start gap-1">
       {result.isValid ? (
-        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+        <span className="pill-valid inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-bold">
           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
           Valid
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-800">
+        <span className="pill-invalid inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono text-xs font-bold">
           <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
           Invalid
         </span>
       )}
       {result.warnings.length > 0 && (
-        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-800">
+        <span className="pill-warn inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold">
           <AlertTriangle className="h-3 w-3" aria-hidden="true" />
           {result.warnings.length} note{result.warnings.length === 1 ? '' : 's'}
         </span>
@@ -484,7 +496,7 @@ function ListingBadge({ status }: { status: ValidationResult['listingStatus'] })
     return (
       <span
         title="Identifier-encoded status only; verify live exchange listing separately"
-        className="inline-flex rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-medium text-indigo-800"
+        className="pill-accent inline-flex rounded-md px-2 py-0.5 font-mono text-xs font-bold"
       >
         Listed
       </span>
@@ -494,19 +506,19 @@ function ListingBadge({ status }: { status: ValidationResult['listingStatus'] })
     return (
       <span
         title="Identifier-encoded status only; verify live exchange listing separately"
-        className="inline-flex rounded-md border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
+        className="inline-flex rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface-strong)] px-2 py-0.5 font-mono text-xs font-bold text-[var(--fg-primary)]"
       >
         Unlisted
       </span>
     );
   }
-  return <span className="text-xs text-slate-500">{status}</span>;
+  return <span className="text-xs font-medium text-[var(--fg-muted)]">{status}</span>;
 }
 
 function IssuesList({ result }: { result: ValidationResult }) {
   if (result.errors.length === 0 && result.warnings.length === 0) {
     return (
-      <p className="text-xs text-emerald-700">
+      <p className="text-xs font-semibold text-[var(--status-valid-fg)]">
         Structurally valid {result.kind}. Official MCA existence/status not verified.
       </p>
     );
@@ -517,8 +529,11 @@ function IssuesList({ result }: { result: ValidationResult }) {
       {result.errors.length > 0 && (
         <ul className="space-y-1">
           {result.errors.map((err, idx) => (
-            <li key={`${err.code}-${idx}`} className="flex items-start gap-1.5 text-xs text-rose-800">
-              <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" aria-hidden="true" />
+            <li
+              key={`${err.code}-${idx}`}
+              className="flex items-start gap-1.5 text-xs font-semibold text-[var(--status-invalid-fg)]"
+            >
+              <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{err.message}</span>
             </li>
           ))}
@@ -527,11 +542,11 @@ function IssuesList({ result }: { result: ValidationResult }) {
       {result.warnings.length > 0 && (
         <ul className="space-y-1">
           {result.warnings.map((warn, idx) => (
-            <li key={`${warn.code}-${idx}`} className="flex items-start gap-1.5 text-xs text-amber-900">
-              <AlertTriangle
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600"
-                aria-hidden="true"
-              />
+            <li
+              key={`${warn.code}-${idx}`}
+              className="flex items-start gap-1.5 text-xs font-semibold text-[var(--status-warn-fg)]"
+            >
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{warn.message}</span>
             </li>
           ))}

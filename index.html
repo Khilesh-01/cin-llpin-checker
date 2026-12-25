@@ -1,15 +1,63 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Validate and decode Indian Corporate Identity Numbers (CINs) and Limited Liability Partnership Identification Numbers (LLPINs) locally in your browser using MCA structural rules."
+      content="Validate and decode Indian Corporate Identity Numbers (CINs) and Limited Liability Partnership Identification Numbers (LLPINs) locally in your browser using documented MCA rules."
     />
+    <meta name="theme-color" content="#EADBBF" />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CIN &amp; LLPIN Checker" />
+    <meta property="og:title" content="CIN &amp; LLPIN Checker — Indian Corporate Identifier Validator" />
+    <meta
+      property="og:description"
+      content="Fast, zero-upload structural validator and decoder for Indian 21-character CINs and 8-character LLPINs. Bulk checks, component errors, and safe CSV export."
+    />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="CIN &amp; LLPIN Checker" />
+    <meta
+      name="twitter:description"
+      content="Validate and decode Indian CINs and LLPINs locally in your browser with precise component-level feedback."
+    />
+
+    <!-- Expressive Gen Z Display & Monospace Fonts (with instant local fallbacks) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+
     <title>CIN &amp; LLPIN Checker — Indian Corporate Identifier Validator</title>
+
+    <!-- Prevent initial theme flash (respects saved preference, then system preference) -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('cin-checker-theme');
+          var theme =
+            saved === 'dark' || saved === 'light'
+              ? saved
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#2A1E2B' : '#EADBBF');
+        } catch (_) {}
+      })();
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
