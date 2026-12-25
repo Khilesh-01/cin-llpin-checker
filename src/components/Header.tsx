@@ -52,10 +52,10 @@ export function Header({ activeRoute, onNavigate }: HeaderProps) {
               />
             </span>
             <div className="min-w-0">
-              <div className="font-display truncate text-sm font-black tracking-tight text-[var(--fg-primary)] sm:text-lg">
+              <div className="font-display truncate text-sm leading-snug font-normal tracking-tight text-[var(--fg-primary)] sm:text-lg">
                 CIN &amp; LLPIN
               </div>
-              <div className="font-mono text-[9px] font-medium uppercase tracking-[0.2em] text-[var(--fg-muted)] sm:text-[10px]">
+              <div className="mt-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.2em] text-[var(--fg-muted)] sm:text-[10px]">
                 Checker · Local
               </div>
             </div>

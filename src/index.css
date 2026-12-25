@@ -228,6 +228,9 @@
     background-color: var(--bg-main);
     color: var(--fg-primary);
     min-height: 100vh;
+    line-height: 1.62;
+    letter-spacing: 0.032em;
+    word-spacing: 0.06em;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     position: relative;
@@ -276,7 +279,8 @@
   h2,
   .font-title {
     font-family: var(--font-title);
-    letter-spacing: 0.01em;
+    letter-spacing: 0.02em;
+    text-shadow: 0 0 0.35px currentColor;
   }
 
   ::selection {
@@ -352,19 +356,22 @@
     0 18px 40px -22px var(--shadow-deep);
 }
 
-/* Fluid oversized primary headline (cinematic poster scale, zero overflow) */
+/* Fluid oversized primary headline (cinematic poster scale, generous descender clearance) */
 .hero-mega {
   font-family: var(--font-headline);
-  font-size: clamp(2.45rem, 10.6vw, 8.2rem);
-  line-height: 0.94;
-  letter-spacing: -0.03em;
-  font-weight: 900;
+  font-size: clamp(2.45rem, 10.2vw, 7.8rem);
+  line-height: 1.16;
+  padding-bottom: 0.14em;
+  letter-spacing: -0.015em;
+  font-weight: 400;
 }
 
 .hero-sub {
   font-family: var(--font-title);
-  font-size: clamp(1.35rem, 3.2vw, 2.35rem);
-  line-height: 1.2;
+  font-size: clamp(1.5rem, 3.6vw, 2.7rem);
+  line-height: 1.32;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 0.4px currentColor;
 }
 
 /* Soft organic flowing divider */

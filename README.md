@@ -53,7 +53,7 @@ A lightweight, client-side web application for structurally validating and decod
 | Buttons | Bakula | ArtiXLabs | Free for commercial use on 1001Fonts; direct raw file redistribution restricted; verify `License.txt` before public repo embedding | `Unbounded` |
 | Body Text | Cyber Horizon | PutraCetol Studio | Personal use only free demo; paid commercial & webfont license required (PutraCetol / Creative Fabrica / MyFonts) | `Space Grotesk` (+ `JetBrains Mono` for codes) |
 
-To activate legally licensed versions later, drop `.woff2` files into the gitignored `public/fonts/local/` folder and uncomment the `@font-face` blocks at the top of `src/index.css`.
+To activate legally licensed or local personal-use versions, place the unmodified font files inside the gitignored `public/fonts/local/` folder (`vite.config.ts` automatically detects them via `conditionalLocalFontsPlugin`, adds `<link rel="preload">` + `@font-face` with `font-display: swap`, and emits zero broken URLs on public clones where those files are absent).
 
 ### Uploaded Font ZIP Inspection Summary (No Files Committed)
 

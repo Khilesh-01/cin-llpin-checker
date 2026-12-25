@@ -191,5 +191,18 @@ Extracted all 4 uploaded ZIPs into scratch space and inspected bundled licenses,
 - **`npm test`:** 5/5 test files, **43/43 tests passed** (zero warnings/stderr).
 - **`npm run build`:** Passed (`tsc -b && vite build` in `3.39s`).
 - **`npm run build:server`:** Passed (`tsc -p tsconfig.server.json`, zero errors) after installing `@types/node` as a devDependency.
-- **Live Browser QA:** Confirmed separate `Structural` / `Official MCA` columns, expanded dual sections, zero `/api/mca/*` requests when unset, zero console errors, `1280x800` exact fit (`0px` overflow), and `320x568` clean mobile cards.
 - **Deployment status:** **Awaiting authorization** (not deployed).
+
+---
+
+## Turn 7 — Local Personal-Use Font Integration (Conditional Zero-404 Loader)
+
+- **Scope:** Personal, non-commercial local viewing while strictly respecting every bundled license restriction and public-repo redistribution prohibition.
+- **Staged unmodified, unrenamed binaries into gitignored `public/fonts/local/`** (confirmed zero font files tracked by Git):
+  - `BunchBlossomsPersonalUse-0nA4.ttf` (`209,200 B`, `format('truetype')`) — kept intact per Billy Argel EULA clause 3 (no WOFF2 conversion, no renaming, no GitHub upload).
+  - `YosarosaCursiveTattoo-V49n6.otf` (`34,676 B`, `format('opentype')`) — kept intact; not uploaded to GitHub.
+  - `BakulaRegular-PVwMP.otf` (`36,992 B`, `format('opentype')`) — smaller than the 62 KB TTF; kept intact; not redistributed on GitHub.
+  - `CyberHorizon-ARAvL.ttf` (`58,948 B`, `format('truetype')`) — kept intact per PutraCetol agreement (no internet upload, no editing).
+- **Zero-404 Loader (`vite.config.ts`):** Added `conditionalLocalFontsPlugin()` to emit `<link rel="preload">` and `@font-face` (`font-display: swap`) **only** for font files physically present in `public/fonts/local/`. Public GitHub clones cleanly emit zero broken URLs and use open-license SIL OFL fallbacks.
+- **Typographic Tuning (`src/index.css`, `src/components/Header.tsx`):** Adjusted `Bunch Blossoms` `line-height: 1.16` + bottom padding (`0.14em`) so `LLP` swashes clear body text, enhanced `Yosarosa Cursive Tattoo` size/optical stroke clarity, and opened `Cyber Horizon` `line-height: 1.62` + `letter-spacing: 0.032em` + `word-spacing: 0.06em`.
+- **WOFF2 Status:** Not converted because (a) Billy Argel & PutraCetol EULAs prohibit altering/converting the personal-use files and (b) Python `brotli` is not installed locally.
