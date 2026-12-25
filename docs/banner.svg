@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="CIN &amp; LLPIN Checker — Validate &amp; Decode Indian Corporate Identifiers">
+  <defs>
+    <linearGradient id="bgSplit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EADBBF" />
+      <stop offset="56%" stop-color="#E4D1B0" />
+      <stop offset="100%" stop-color="#2A1E2B" />
+    </linearGradient>
+    <radialGradient id="glowLight" cx="16%" cy="24%" r="48%">
+      <stop offset="0%" stop-color="#FF3B1A" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FF3B1A" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowDark" cx="88%" cy="76%" r="52%">
+      <stop offset="0%" stop-color="#00E0EE" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#00E0EE" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="dividerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FF3B1A" />
+      <stop offset="48%" stop-color="#233A2B" />
+      <stop offset="100%" stop-color="#00E0EE" />
+    </linearGradient>
+  </defs>
+
+  <!-- Organic rounded canvas -->
+  <rect x="0" y="0" width="1200" height="340" rx="28" fill="url(#bgSplit)" />
+  <rect x="0" y="0" width="1200" height="340" rx="28" fill="url(#glowLight)" />
+  <rect x="0" y="0" width="1200" height="340" rx="28" fill="url(#glowDark)" />
+
+  <!-- Subtle diagonal glass shard line art (right side) -->
+  <g stroke="#C8C3BD" stroke-opacity="0.2" stroke-width="1.2" fill="none">
+    <path d="M 860 0 L 980 140 L 1200 92" />
+    <path d="M 980 140 L 930 340" />
+    <path d="M 980 140 L 1140 270 L 1200 310" />
+    <path d="M 790 220 L 980 140" />
+  </g>
+  <polygon points="980,140 1200,92 1200,255" fill="#00E0EE" fill-opacity="0.07" />
+  <polygon points="860,0 1050,0 980,140" fill="#EADBBF" fill-opacity="0.08" />
+
+  <!-- Eyebrow pill -->
+  <rect x="64" y="54" width="290" height="30" rx="15" fill="#233A2B" fill-opacity="0.1" stroke="#233A2B" stroke-opacity="0.45" stroke-width="1.2" />
+  <text x="82" y="74" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" font-weight="700" letter-spacing="1.6" fill="#233A2B">01 · MCA STRUCTURAL VALIDATOR</text>
+
+  <!-- Main Title -->
+  <text x="64" y="168" font-family="Georgia, 'Times New Roman', serif" font-size="76" font-weight="900" letter-spacing="-2" fill="#233A2B">CIN &amp; LLPIN</text>
+  <circle cx="526" cy="158" r="12" fill="#FF3B1A" />
+
+  <!-- Tagline -->
+  <text x="64" y="218" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="600" fill="#233A2B" opacity="0.9">
+    Validate &amp; decode Indian corporate identifiers — zero upload, MCA API-ready.
+  </text>
+
+  <!-- Gradient accent rule -->
+  <rect x="64" y="246" width="520" height="3" rx="1.5" fill="url(#dividerGrad)" />
+
+  <!-- Feature chips -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600">
+    <rect x="64" y="268" width="136" height="30" rx="15" fill="#233A2B" />
+    <text x="132" y="287" text-anchor="middle" fill="#EADBBF">21-Char CIN</text>
+
+    <rect x="212" y="268" width="144" height="30" rx="15" fill="#233A2B" />
+    <text x="284" y="287" text-anchor="middle" fill="#EADBBF">8-Char LLPIN</text>
+
+    <rect x="368" y="268" width="128" height="30" rx="15" fill="#FF3B1A" />
+    <text x="432" y="287" text-anchor="middle" fill="#180D0B">Safe CSV</text>
+
+    <rect x="508" y="268" width="140" height="30" rx="15" fill="#2A1E2B" stroke="#00E0EE" stroke-width="1.2" />
+    <text x="578" y="287" text-anchor="middle" fill="#00E0EE">60/30/10 UI</text>
+  </g>
+
+  <!-- Stylized decoded CIN snippet card (right) -->
+  <g transform="translate(806, 86)">
+    <rect x="0" y="0" width="330" height="168" rx="22" fill="#2A1E2B" fill-opacity="0.88" stroke="#C8C3BD" stroke-opacity="0.32" stroke-width="1.4" />
+    <text x="24" y="34" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" letter-spacing="1.4" fill="#00E0EE">DECODE PREVIEW</text>
+    <text x="24" y="68" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="700" fill="#EAE5DF">L22210MH1995PLC084781</text>
+    <rect x="24" y="88" width="84" height="24" rx="12" fill="#173E34" stroke="#4AC89A" stroke-width="1" />
+    <text x="66" y="104" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#82F2C8">VALID</text>
+    <rect x="116" y="88" width="128" height="24" rx="12" fill="#3A293C" stroke="#C8C3BD" stroke-opacity="0.4" stroke-width="1" />
+    <text x="180" y="104" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="600" fill="#C8C3BD">MCA: Not Config.</text>
+    <text x="24" y="140" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#C8C3BD">MH · 1995 · Public Ltd · Listed</text>
+  </g>
+</svg>
