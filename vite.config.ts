@@ -44,7 +44,9 @@ const LOCAL_PERSONAL_FONTS: LocalFontSpec[] = [
  * in the gitignored `public/fonts/local/` directory. Public clones without those
  * files emit zero broken `@font-face` URLs and fall back cleanly to open fonts.
  */
-function conditionalLocalFontsPlugin(): Plugin {
+function conditionalLocalFontsPlugin(baseUrl: string): Plugin {
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+
   return {
     name: 'conditional-local-fonts',
     transformIndexHtml() {
@@ -56,7 +58,7 @@ function conditionalLocalFontsPlugin(): Plugin {
         const diskPath = resolve(localDir, spec.filename);
         if (!existsSync(diskPath)) continue;
 
-        const href = `./fonts/local/${spec.filename}`;
+        const href = `${normalizedBase}fonts/local/${spec.filename}`;
         rules.push(
           `@font-face {\n  font-family: '${spec.family}';\n  src: url('${href}') format('${spec.format}');\n  font-weight: ${spec.weight};\n  font-style: normal;\n  font-display: swap;\n}`,
         );
@@ -87,9 +89,11 @@ function conditionalLocalFontsPlugin(): Plugin {
   };
 }
 
+const resolvedBase = process.env.VITE_BASE_PATH || './';
+
 export default defineConfig({
-  base: './',
-  plugins: [react(), tailwindcss(), conditionalLocalFontsPlugin()],
+  base: resolvedBase,
+  plugins: [react(), tailwindcss(), conditionalLocalFontsPlugin(resolvedBase)],
   test: {
     environment: 'jsdom',
     globals: true,

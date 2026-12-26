@@ -33,6 +33,12 @@ import {
 
 const EXAMPLE_TEXT = EXAMPLE_IDENTIFIERS.map((item) => item.value).join('\n');
 
+function getAppBasePath(): string {
+  const base = import.meta.env.BASE_URL || '/';
+  if (base === './' || base === '.') return '/';
+  return base.startsWith('/') ? base.replace(/\/+$/, '/') : `/${base.replace(/\/+$/, '/')}`;
+}
+
 function resolveRouteFromLocation(): { route: ActiveRoute; rawPath: string } {
   if (typeof window === 'undefined') {
     return { route: 'validator', rawPath: '/' };
@@ -46,7 +52,12 @@ function resolveRouteFromLocation(): { route: ActiveRoute; rawPath: string } {
     return { route: 'not-found', rawPath: `#${hash}` };
   }
 
-  const pathname = window.location.pathname;
+  const basePath = getAppBasePath();
+  let pathname = window.location.pathname;
+  if (basePath !== '/' && pathname.startsWith(basePath.slice(0, -1))) {
+    pathname = pathname.slice(basePath.length - 1) || '/';
+  }
+
   if (pathname === '/' || pathname === '' || pathname === '/index.html' || pathname === '/validator') {
     return { route: 'validator', rawPath: '/' };
   }
@@ -54,7 +65,7 @@ function resolveRouteFromLocation(): { route: ActiveRoute; rawPath: string } {
     return { route: 'reference', rawPath: '/reference' };
   }
 
-  return { route: 'not-found', rawPath: pathname };
+  return { route: 'not-found', rawPath: window.location.pathname };
 }
 
 function setDocumentMeta(title: string, description: string) {
@@ -161,8 +172,12 @@ export default function App() {
         });
       }
       const nextHash = target === 'reference' ? '#/reference' : '#/';
-      if (typeof window !== 'undefined' && window.location.hash !== nextHash) {
-        window.history.pushState(null, '', nextHash);
+      const basePath = getAppBasePath();
+      if (typeof window !== 'undefined') {
+        const nextUrl = `${basePath}${nextHash}`;
+        if (`${window.location.pathname}${window.location.hash}` !== nextUrl) {
+          window.history.pushState(null, '', nextUrl);
+        }
       }
       setRoute(target);
       window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
