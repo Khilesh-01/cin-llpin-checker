@@ -17,7 +17,7 @@ dist-server
 *.tsbuildinfo
 
 # Local-only licensed font files (never commit restricted fonts)
-public/fonts/local/
+# public/fonts/local/
 
 # Editor / OS
 .vscode/*
