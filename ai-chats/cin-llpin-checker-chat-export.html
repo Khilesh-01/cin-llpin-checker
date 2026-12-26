@@ -1,0 +1,1641 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIN &amp; LLPIN Checker — Conversation Export</title>
+  <style>
+    :root, [data-theme="light"] {
+      --bg: #EADBBF;
+      --surface: #F7EEDE;
+      --user-bg: #233A2B;
+      --user-fg: #F4EAD6;
+      --fg: #1A2C20;
+      --muted: #415A4A;
+      --accent: #FF3B1A;
+      --accent-text: #BD250C;
+      --border: rgba(35, 58, 43, 0.22);
+      --code-bg: rgba(35, 58, 43, 0.1);
+    }
+    [data-theme="dark"] {
+      --bg: #2A1E2B;
+      --surface: #3A293C;
+      --user-bg: #C8C3BD;
+      --user-fg: #221723;
+      --fg: #EAE5DF;
+      --muted: #B8B0A8;
+      --accent: #00E0EE;
+      --accent-text: #47EDF7;
+      --border: rgba(200, 195, 189, 0.22);
+      --code-bg: rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      padding: 24px 16px 64px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 28px;
+    }
+    h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.1; }
+    .meta { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .links { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.88rem; }
+    a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+    .toggle {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .msg {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+    .msg-user {
+      background: var(--user-bg);
+      color: var(--user-fg);
+      border-color: transparent;
+    }
+    .msg-user a { color: var(--accent); }
+    .msg-user code { background: rgba(255,255,255,0.16); color: inherit; }
+    .msg-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      opacity: 0.85;
+    }
+    .role-badge {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .msg-body h2, .msg-body h3, .msg-body h4 { margin: 16px 0 6px; }
+    .msg-body p { margin: 8px 0; }
+    .msg-body ul, .msg-body ol { margin: 8px 0; padding-left: 22px; }
+    .msg-body li { margin: 4px 0; }
+    .msg-body code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+    .msg-body pre {
+      background: var(--code-bg);
+      padding: 12px 14px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+    }
+    .msg-body pre code { background: transparent; padding: 0; }
+    .msg-body blockquote {
+      margin: 10px 0;
+      padding: 6px 14px;
+      border-left: 3px solid var(--accent);
+      opacity: 0.9;
+    }
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--code-bg); }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+    @media print {
+      .toggle { display: none; }
+      body { background: #fff; color: #000; padding: 0; }
+      .msg { break-inside: avoid; border-color: #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <h1>CIN &amp; LLPIN Checker — Chat Export</h1>
+        <p class="meta">65 messages · Exported 2026-12-26 19:26 IST · Redacted for safe sharing</p>
+        <div class="links">
+          <a href="https://khilesh-01.github.io/cin-llpin-checker/" target="_blank" rel="noopener noreferrer">Live Website</a>
+          <a href="https://github.com/Khilesh-01/cin-llpin-checker" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+        </div>
+      </div>
+      <button class="toggle" type="button" onclick="var r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';">Toggle Theme</button>
+    </header>
+    <main>
+      <article class="msg msg-user"><header class="msg-head"><span class="role-badge">1. User</span><time>2026-12-25 22:13:32 IST</time></header><div class="msg-body"><p>Act as a senior full-stack developer. Build a production-ready, responsive web application called &quot;CIN &amp; LLPIN Checker&quot; for validating and decoding Indian Corporate Identity Numbers (CINs) and Limited Liability Partnership Identification Numbers (LLPINs).</p>
+<p>WORKFLOW</p>
+<ol>
+<li>Create a new public GitHub repository named &quot;cin-llpin-checker&quot; before development.</li>
+<li>Initialize the project with a suitable modern, lightweight technology stack.</li>
+<li>Implement, test, and document the complete application.</li>
+<li>Commit and push all project files to GitHub.</li>
+<li>Preserve the complete available development conversation in the repository at docs/chat-history.md. Include user requests, assistant responses, decisions, and changes in chronological order. Do not fabricate missing messages or expose secrets, credentials, or sensitive information.</li>
+<li>Do NOT deploy until I explicitly instruct you to do so.</li>
+<li>When authorized, deploy the application using a suitable free hosting platform and provide the live URL.</li>
+<li>Commit and push subsequent changes, including deployment configuration and updated documentation.</li>
+</ol>
+<p>APPLICATION REQUIREMENTS</p>
+<p>Input:</p>
+<ul>
+<li>Provide a multiline text area accepting CINs and LLPINs, one identifier per line.</li>
+<li>Support mixed inputs, blank lines, duplicates, and bulk validation.</li>
+<li>Trim whitespace and normalize case without silently modifying meaningful identifier characters.</li>
+<li>Include Validate, Clear, and Copy Results buttons.</li>
+</ul>
+<p>Validation:</p>
+<ul>
+<li>Identify whether each input is a CIN, LLPIN, or invalid identifier.</li>
+<li>Validate CIN structure: 21 characters, including listing status, industry code, state code, incorporation year, company classification, and registration number.</li>
+<li>Validate LLPIN structure using officially verified rules.</li>
+<li>Detect invalid lengths, characters, formats, codes, and impossible values.</li>
+<li>Display precise, actionable error messages identifying the problematic component.</li>
+<li>Distinguish structural validity from official registration verification.</li>
+<li>Never claim that an entity exists or is active based solely on identifier formatting.</li>
+</ul>
+<p>Decoded Results:</p>
+<p>For each identifier, display:</p>
+<ol>
+<li>Original identifier</li>
+<li>Valid / Invalid status</li>
+<li>Company / LLP</li>
+<li>Listed / Unlisted / Not applicable / Unknown</li>
+<li>State</li>
+<li>Year of incorporation</li>
+<li>Company type (Public, Private, OPC, Government, etc.)</li>
+<li>Detailed validation errors, if applicable</li>
+</ol>
+<p>Decode only information reliably represented by the identifier. Display &quot;Not encoded&quot; or &quot;Unknown&quot; when a requested attribute cannot be determined.</p>
+<p>ACCURACY REQUIREMENTS</p>
+<ul>
+<li>Research authoritative Indian Ministry of Corporate Affairs (MCA) sources and relevant official documentation before implementing validation rules.</li>
+<li>Verify all CIN components, permitted state codes, company classifications, and LLPIN formats.</li>
+<li>Do not invent classification mappings or infer attributes that identifiers cannot establish.</li>
+<li>Handle ambiguous, outdated, or undocumented codes transparently.</li>
+<li>Clearly distinguish identifier-encoded listing status from current stock-exchange listing status.</li>
+<li>If official MCA verification requires unavailable APIs, credentials, or external services, implement structural validation and clearly disclose that limitation.</li>
+<li>Keep validation rules modular and maintainable.</li>
+</ul>
+<p>UI/UX</p>
+<ul>
+<li>Build a clean, professional, mobile-responsive interface.</li>
+<li>Use accessible components, readable typography, and intuitive navigation.</li>
+<li>Display results in a structured, easy-to-read table.</li>
+<li>Highlight valid and invalid identifiers visually.</li>
+<li>Provide clear error explanations and helpful empty states.</li>
+<li>Include example identifiers and a Reset option.</li>
+<li>Support copying and downloading results as CSV.</li>
+<li>Ensure good usability on desktop and mobile devices.</li>
+</ul>
+<p>ENGINEERING</p>
+<ul>
+<li>Use a lightweight, maintainable architecture.</li>
+<li>Prefer client-side processing unless a backend is genuinely necessary.</li>
+<li>Avoid unnecessary dependencies, paid services, and API keys.</li>
+<li>Implement reusable validation and decoding functions.</li>
+<li>Handle malformed inputs safely.</li>
+<li>Include automated unit tests covering valid, invalid, and edge-case identifiers.</li>
+<li>Add a README containing setup instructions, features, limitations, validation rules, and deployment details.</li>
+<li>Ensure the application builds successfully without errors.</li>
+</ul>
+<p>TESTING</p>
+<p>Test at least:</p>
+<ul>
+<li>Valid CIN structures</li>
+<li>Invalid CIN lengths and component codes</li>
+<li>Valid and invalid LLPIN structures</li>
+<li>Mixed CIN/LLPIN inputs</li>
+<li>Lowercase identifiers</li>
+<li>Leading/trailing whitespace</li>
+<li>Empty lines and duplicate identifiers</li>
+<li>Unsupported company classifications</li>
+<li>Unknown state codes</li>
+<li>Malformed and potentially malicious input</li>
+<li>Responsive layouts</li>
+<li>CSV export accuracy</li>
+</ul>
+<p>EXECUTION RULES</p>
+<ul>
+<li>Execute the work rather than merely describing implementation steps.</li>
+<li>Make reasonable technical decisions independently.</li>
+<li>Do not ask unnecessary questions.</li>
+<li>Never fabricate successful tests, commits, repository creation, or deployment.</li>
+<li>If permissions or integrations are unavailable, complete all possible local work and report the exact blocker.</li>
+<li>Do not deploy before explicit authorization.</li>
+<li>Keep the repository synchronized with completed work.</li>
+<li>Preserve existing functionality when making changes.</li>
+</ul>
+<p>FINAL OUTPUT</p>
+<p>After development, provide:</p>
+<ol>
+<li>GitHub repository URL</li>
+<li>Technology stack</li>
+<li>Implemented features</li>
+<li>Validation and test results</li>
+<li>Known limitations</li>
+<li>Chat-history file location</li>
+<li>Deployment status: &quot;Awaiting authorization&quot;</li>
+</ol>
+<p>When I explicitly request deployment:</p>
+<ul>
+<li>Deploy the tested application.</li>
+<li>Verify the live site is accessible.</li>
+<li>Update the repository documentation.</li>
+<li>Provide the live URL and deployment status.</li>
+</ul>
+<p>Prioritize correctness, complete implementation, clean code, minimal complexity, and a polished user experience.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">2. Assistant</span><time>2026-12-25 22:16:58 IST</time></header><div class="msg-body"><p>I inspected the environment (Node <code>v22.17.0</code>, npm <code>11.5.2</code>, Git <code>2.49.0</code>; no <code>gh</code> CLI or GitHub credentials were found locally, so I&#x27;m completing all local implementation, testing, documentation, and commits first and will report the exact blocker for creating/pushing the GitHub repo), completed authoritative MCA format research, initialized the Git repository on <code>main</code>, and am now installing dependencies and building the modular validation engine.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">3. Assistant</span><time>2026-12-25 22:20:21 IST</time></header><div class="msg-body"><p>I&#x27;ve written the unit tests, CSV/TSV export tests, UI integration tests, and <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a>. Waiting for <code>npm install</code> to complete so I can run the test suite and production build.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">4. Assistant</span><time>2026-12-25 22:21:59 IST</time></header><div class="msg-body"><p>Dependencies installed cleanly (247 packages). Running <code>npm test</code> and <code>npm run build</code> now.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">5. Assistant</span><time>2026-12-25 22:22:08 IST</time></header><div class="msg-body"><p>All 29 tests passed on the first run. Fixing a missing Vite client type declaration for <code>./index.css</code> and awaiting the async clipboard toast in the UI test to clear an <code>act(...)</code> warning before re-running the build.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">6. Assistant</span><time>2026-12-25 22:22:40 IST</time></header><div class="msg-body"><p>I added <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/vite-env.d.ts" target="_blank" rel="noopener noreferrer">vite-env.d.ts</a>, awaited the clipboard toast in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/__tests__/App.test.tsx" target="_blank" rel="noopener noreferrer">App.test.tsx</a>, and wrote <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a>. All 29 tests passed with zero warnings; waiting for <code>npm run build</code> to finish.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">7. Assistant</span><time>2026-12-25 22:23:15 IST</time></header><div class="msg-body"><p>All local development, testing, documentation, and the initial Git commit (<code>d0e55e6</code> on <code>main</code>) are complete.</p>
+<h4>1. GitHub Repository URL</h4>
+<p><strong>Not yet created (blocked locally).</strong></p>
+<ul>
+<li><strong>Exact blocker:</strong> GitHub CLI (<code>gh</code>) is not installed or on <code>PATH</code> (also absent from <code>C:\Program Files\GitHub CLI\gh.exe</code> and <code>%LOCALAPPDATA%\Programs\GitHub CLI\gh.exe</code>), and no <code>github</code> credentials exist in Windows Credential Manager.</li>
+<li>All 28 project files are cleanly committed locally on branch <code>main</code> (<code>d0e55e6</code>), ready to push to a new public repository named <code>cin-llpin-checker</code> once GitHub access is connected.</li>
+</ul>
+<h4>2. Technology Stack</h4>
+<ul>
+<li><strong>Frontend:</strong> React 19 + TypeScript (strict mode)</li>
+<li><strong>Build tool:</strong> Vite 6 (<code>base: &#x27;./&#x27;</code> for static hosting portability)</li>
+<li><strong>Styling:</strong> Tailwind CSS v4 (<code>@tailwindcss/vite</code>)</li>
+<li><strong>Icons:</strong> Lucide React</li>
+<li><strong>Testing:</strong> Vitest + React Testing Library + jsdom</li>
+<li><strong>Architecture:</strong> 100% client-side (zero backend, zero API keys, zero external runtime requests)</li>
+</ul>
+<h4>3. Implemented Features</h4>
+<ul>
+<li><strong>Modular Validation &amp; Decoding Engine</strong> (<code>src/validation/</code>):</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/validation/cin.ts" target="_blank" rel="noopener noreferrer">cin.ts</a>: Component-by-component 21-character CIN validation covering listing status (<code>L</code>/<code>U</code>), 5-digit NIC industry code (rejects <code>00000</code>), state/ROC code (active, legacy, alternate, and sub-ROC), incorporation year (<code>1850</code>–current year), company classification (<code>PLC</code>, <code>PTC</code>, <code>OPC</code>, <code>GOI</code>, <code>SGC</code>, <code>FTC</code>, <code>NPL</code>, <code>FLC</code>, <code>GAP</code>, <code>GAT</code>, <code>ULL</code>, <code>ULT</code>, plus legacy <code>ULC</code>), and 6-digit ROC sequence (rejects <code>000000</code>). Includes contextual non-blocking warnings for legacy/sub-ROC codes and pre-2014 <code>OPC</code> or <code>TS</code>/<code>TG</code> entries.</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/validation/llpin.ts" target="_blank" rel="noopener noreferrer">llpin.ts</a>: Official domestic LLPIN validation (<code>AAA-NNNN</code>, 8 chars incl. hyphen). Flags missing hyphens without silently inserting them, rejects <code>0000</code>, and transparently reports <code>Not encoded</code> / <code>Not applicable</code> for attributes LLPINs do not encode.</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/validation/index.ts" target="_blank" rel="noopener noreferrer">index.ts</a>: Safe trimming &amp; uppercase normalization (preserving raw input), invisible/zero-width Unicode detection, FLLPIN format recognition with explanatory error, bulk batch processing (<code>MAX_BATCH_LINES = 5000</code>, <code>MAX_LINE_LENGTH = 200</code>), blank-line skipping, and duplicate tracking.</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/validation/constants.ts" target="_blank" rel="noopener noreferrer">constants.ts</a>: Documented MCA state/ROC codes, company classification mappings, and mixed example identifiers.</li>
+<li><strong>Responsive Accessible UI</strong> (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/App.tsx" target="_blank" rel="noopener noreferrer">App.tsx</a>, <code>src/components/</code>):</li>
+<li>Persistent structural-validation disclaimer (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/DisclaimerBanner.tsx" target="_blank" rel="noopener noreferrer">DisclaimerBanner.tsx</a>).</li>
+<li>Multiline textarea with line/blank counters, <code>Validate</code> (<code>Ctrl/Cmd+Enter</code>), <code>Clear</code>, <code>Copy Results</code>, <code>Examples</code>, and <code>Reset</code> controls.</li>
+<li>Filterable, searchable results with KPI filter pills (<code>All</code>, <code>Valid</code>, <code>Invalid</code>, <code>CIN</code>, <code>LLP</code>, <code>Duplicates</code>, <code>Warnings</code>), desktop data table, mobile card layout, and expandable segment-by-segment decoder (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/SegmentBreakdown.tsx" target="_blank" rel="noopener noreferrer">SegmentBreakdown.tsx</a>).</li>
+<li>Searchable <strong>Reference Guide</strong> tab (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/ReferenceGuide.tsx" target="_blank" rel="noopener noreferrer">ReferenceGuide.tsx</a>) documenting all codes and official MCA limitations.</li>
+<li><strong>Secure Export Utilities</strong> (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/utils/export.ts" target="_blank" rel="noopener noreferrer">export.ts</a>):</li>
+<li>RFC 4180 CSV download with UTF-8 BOM and CWE-1236 formula-injection neutralization (<code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, <code>\t</code>, <code>\r</code>).</li>
+<li>Safe TSV clipboard copy with fallback handling.</li>
+</ul>
+<h4>4. Validation and Test Results</h4>
+<ul>
+<li><strong><code>npm test</code>:</strong> Passed — <strong>3 test files passed (3), 29 tests passed (29)</strong>, zero warnings:</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/validation/__tests__/validation.test.ts" target="_blank" rel="noopener noreferrer">validation.test.ts</a>: 21 tests (valid CINs, all classifications, legacy/sub-ROC codes, pre-2014 warnings, normalization, invalid lengths, multi-fault CINs, unsupported classifications, unknown state codes, year bounds, internal characters, valid/invalid LLPINs, missing hyphen, FLLPIN note, XSS/SQLi/formula/zero-width/oversized inputs, mixed batches, duplicates, truncation cap)</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/utils/__tests__/export.test.ts" target="_blank" rel="noopener noreferrer">export.test.ts</a>: 4 tests (formula injection neutralization, CSV escaping/quoting, mixed CSV accuracy, TSV column safety)</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/__tests__/App.test.tsx" target="_blank" rel="noopener noreferrer">App.test.tsx</a>: 4 tests (empty state &amp; controls, mixed batch validation &amp; filtering, examples/clipboard/reference guide/reset flow, XSS escaping)</li>
+<li><strong><code>npm run build</code>:</strong> Passed — <code>tsc -b &amp;&amp; vite build</code> succeeded cleanly in <code>3.60s</code>:</li>
+<li><code>dist/index.html</code> — <code>0.79 kB</code> (<code>0.48 kB</code> gzip)</li>
+<li><code>dist/assets/index-DwLZkJ9M.css</code> — <code>31.10 kB</code> (<code>6.45 kB</code> gzip)</li>
+<li><code>dist/assets/index-BroZgwWT.js</code> — <code>295.75 kB</code> (<code>86.99 kB</code> gzip)</li>
+<li><strong>Visual/manual browser QA:</strong> Not performed (no live preview requested; responsive <code>lg:</code> table/card breakpoints are implemented and covered structurally in components).</li>
+</ul>
+<h4>5. Known Limitations</h4>
+<ul>
+<li><strong>Structural validation only:</strong> No public, unauthenticated, CORS-enabled MCA API exists for real-time Master Data lookup; the app cannot confirm existence, active/struck-off status, or current legal name.</li>
+<li><strong>Listing status nuance:</strong> <code>L</code>/<code>U</code> reflects only the CIN-encoded status on MCA, not live NSE/BSE listing status.</li>
+<li><strong>NIC descriptions omitted:</strong> Specific 5-digit industry descriptions are intentionally not inferred because MCA CINs span multiple historical NIC revisions.</li>
+<li><strong>Ambiguous state aliases excluded:</strong> Only corroborated active, legacy, alternate, and sub-ROC codes are accepted; conflicting/unverified aliases (e.g., conflicting references for <code>ME</code>/<code>MR</code>) are excluded rather than guessed.</li>
+<li><strong>Domestic scope:</strong> Foreign LLPINs (FLLPINs) and FCRNs are out of scope (FLLPIN-shaped inputs receive an explanatory error).</li>
+<li><strong>npm audit note:</strong> During install, <code>npm</code> reported 5 transitive/dev dependency advisories (not modified automatically to avoid breaking changes).</li>
+</ul>
+<h4>6. Chat-History File Location</h4>
+<ul>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a> (also documented in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a>)</li>
+</ul>
+<h4>7. Deployment Status</h4>
+<p><strong>&quot;Awaiting authorization&quot;</strong> (not deployed).</p>
+<hr />
+<p>To create the public <code>cin-llpin-checker</code> repository on GitHub and push the local commit, you can add the official <strong>GitHub</strong> plugin (which sets up <code>gh</code> CLI and API authentication) from the card below and let me know once it&#x27;s connected—or create the empty public repo manually and share its URL so I can add the remote and push.</p>
+<blockquote><em>[Suggested Antigravity Marketplace Plugin: <code>antigravity-plugins-official/plugin/github</code>]</em></blockquote></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">8. Assistant</span><time>2026-12-25 22:25:16 IST</time></header><div class="msg-body"><p>The <strong>GitHub</strong> plugin is connected as <strong>Khilesh-01</strong>. I&#x27;ll verify <code>gh</code> authentication, check whether <code>Khilesh-01/cin-llpin-checker</code> exists, create it as a public repository if not, and then push the local <code>main</code> branch (and updated <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a>) to GitHub.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">9. Assistant</span><time>2026-12-25 22:28:08 IST</time></header><div class="msg-body"><p>The public GitHub repository has been created and all project files have been pushed cleanly.</p>
+<ol>
+<li><strong>GitHub repository URL:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker" target="_blank" rel="noopener noreferrer">https://github.com/Khilesh-01/cin-llpin-checker</a> (public, default branch <code>main</code>, pushed commits <code>d0e55e6</code> and <code>67545aa</code>)</li>
+<li><strong>Technology stack:</strong> React 19, TypeScript (strict), Vite 6 (<code>base: &#x27;./&#x27;</code>), Tailwind CSS v4, Lucide React, Vitest + React Testing Library + jsdom (100% client-side)</li>
+<li><strong>Implemented features:</strong> Modular CIN/LLPIN structural validator and decoder, bulk &amp; mixed input handling, safe trimming/case normalization, duplicate &amp; blank-line handling, legacy/alternate/sub-ROC warnings, expandable segment breakdown, filterable/searchable desktop table and mobile cards, searchable Reference Guide, clipboard TSV copy, and formula-safe RFC 4180 CSV download</li>
+<li><strong>Validation &amp; test results:</strong> <code>npm test</code> — 3 test files, 29/29 tests passing with zero warnings; <code>npm run build</code> — <code>tsc -b &amp;&amp; vite build</code> succeeded cleanly in <code>3.60s</code></li>
+<li><strong>Known limitations:</strong> Client-side structural validation only (no live MCA Master Data API); <code>L</code>/<code>U</code> reflects CIN-encoded status rather than live exchange listing; NIC descriptions omitted across revisions; FLLPINs/FCRNs out of scope; unverified state aliases excluded</li>
+<li><strong>Chat-history file location:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a> (updated and pushed to <code>main</code>)</li>
+<li><strong>Deployment status:</strong> <strong>&quot;Awaiting authorization&quot;</strong> (not deployed yet — let me know when you&#x27;d like me to deploy and which free host you prefer, such as GitHub Pages, Vercel, Netlify, or Cloudflare Pages)</li>
+</ol></div></article><article class="msg msg-user"><header class="msg-head"><span class="role-badge">10. User</span><time>2026-12-25 22:31:28 IST</time></header><div class="msg-body"><p>Run the CIN &amp; LLPIN Checker application locally and verify that everything works correctly before making further modifications.</p>
+<p>Instructions:</p>
+<ol>
+<li>Install any missing dependencies and start the local development server.</li>
+<li>Confirm the application builds and runs without errors.</li>
+<li>Test all features, including CIN/LLPIN validation, decoding, bulk input, error handling, CSV export, and responsive UI.</li>
+<li>Run automated tests and fix any bugs discovered.</li>
+<li>Verify the application in a browser, checking functionality, layout, and console errors.</li>
+<li>Re-run tests after fixes to ensure nothing is broken.</li>
+<li>Commit and push any necessary fixes to the existing GitHub repository.</li>
+<li>Do not deploy or introduce new features without my permission.</li>
+</ol>
+<p>Final Output:</p>
+<ul>
+<li>Local URL</li>
+<li>Server status</li>
+<li>Test results (passed/failed)</li>
+<li>Bugs found and fixed</li>
+<li>Remaining issues, if any</li>
+<li>GitHub commit status</li>
+</ul>
+<p>Keep the local server running if the environment supports it.</p>
+<p>Once verification is complete, stop making changes and await my modification instructions.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">11. Assistant</span><time>2026-12-25 22:32:10 IST</time></header><div class="msg-body"><p>The local Vite dev server is running at <code><a href="http://localhost:5173/" target="_blank" rel="noopener noreferrer">http://localhost:5173/</a></code>, and baseline tests (<code>29/29</code>) and production build succeeded. I&#x27;m now launching the browser agent to verify functionality, layout, CSV export, responsive mobile view, and console errors.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">12. Assistant</span><time>2026-12-25 22:32:21 IST</time></header><div class="msg-body"><p>Waiting for the browser QA agent to complete end-to-end checks on <code><a href="http://localhost:5173/" target="_blank" rel="noopener noreferrer">http://localhost:5173/</a></code>.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">13. Assistant</span><time>2026-12-25 22:35:39 IST</time></header><div class="msg-body"><p>Browser QA passed with zero console errors, all features working, CSV download triggered (<code>cin-llpin-validation-2026-12-25.csv</code>), and clean mobile responsiveness. It flagged two minor layout bugs—21-character CINs wrapping mid-string in the desktop table and the 6th segment wrapping in the empty-state CIN diagram. I&#x27;m fixing both now, then re-running tests, build, and browser verification.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">14. Assistant</span><time>2026-12-25 22:36:10 IST</time></header><div class="msg-body"><p>Waiting for <code>npm run build</code> and the browser re-verification of the two layout fixes to finish.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">15. Assistant</span><time>2026-12-25 22:36:17 IST</time></header><div class="msg-body"><p>Re-run passed: <code>29/29</code> tests with zero warnings and production build succeeded in <code>3.15s</code>. Waiting for the browser agent&#x27;s confirmation on the layout fixes.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">16. Assistant</span><time>2026-12-25 22:37:01 IST</time></header><div class="msg-body"><p>The desktop table CINs now render on a single crisp line with zero overflow. The re-check caught one small sizing issue in the empty-state CIN diagram (truncated labels on desktop and overflow on mobile caused by <code>flex-1 min-w-0</code>). I&#x27;m switching it to a balanced 3×2 mobile / 6-column desktop grid so every segment and label fits cleanly with no truncation.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">17. Assistant</span><time>2026-12-25 22:37:38 IST</time></header><div class="msg-body"><p>Waiting for the re-run of tests/build and final empty-state layout verification in the browser.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">18. Assistant</span><time>2026-12-25 22:37:51 IST</time></header><div class="msg-body"><p>Tests (<code>29/29</code>) and build (<code>3.51s</code>) passed. Waiting for the browser agent&#x27;s final empty-state check.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">19. Assistant</span><time>2026-12-25 22:38:35 IST</time></header><div class="msg-body"><p>Verification of <strong>CIN &amp; LLPIN Checker</strong> is complete, and the local development server remains running.</p>
+<ul>
+<li><strong>Local URL:</strong> <a href="http://localhost:5173/" target="_blank" rel="noopener noreferrer">http://localhost:5173/</a></li>
+<li><strong>Server status:</strong> Running (Vite <code>v6.4.6</code> daemon task, port <code>5173</code>, verified live in browser with zero console errors)</li>
+<li><strong>Test results:</strong> <strong>3/3 test files passed, 29/29 tests passed, 0 failed</strong> (zero warnings)</li>
+<li><code>src/validation/__tests__/validation.test.ts</code>: 21 passed</li>
+<li><code>src/utils/__tests__/export.test.ts</code>: 4 passed</li>
+<li><code>src/__tests__/App.test.tsx</code>: 4 passed</li>
+<li><strong>Build (<code>npm run build</code>):</strong> <code>tsc -b &amp;&amp; vite build</code> passed cleanly in <code>3.51s</code> (<code>dist/index.html</code> 0.79 kB, CSS 31.34 kB, JS 295.88 kB / 87.03 kB gzip)</li>
+<li><strong>Browser QA (<code>1280x800</code> &amp; <code>390x844</code>):</strong> Verified initial empty state, disclaimer banner, Examples batch (10 items, valid/invalid styling, normalized/duplicate/legacy warning badges), expandable segment breakdown, filter pills &amp; search, Copy Results toast, CSV download trigger (<code>cin-llpin-validation-2026-12-25.csv</code>), Clear, Reset, custom mixed + malformed/XSS/FLLPIN inputs (no alert fired; literal rendering), Reference Guide tab &amp; Telangana search (<code>TS</code>/<code>TG</code>), mobile stacked cards, and zero console errors.</li>
+<li><strong>Bugs found and fixed:</strong></li>
+</ul>
+<ol>
+<li><strong>Desktop CIN column wrapping (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/ResultsView.tsx" target="_blank" rel="noopener noreferrer">ResultsView.tsx</a>):</strong> 21-character CINs wrapped mid-string in the <code>Original Identifier</code> column (<code>L22210MH1995</code> / <code>PLC084781</code>). Fixed with <code>min-w-[215px]</code> and <code>whitespace-nowrap</code> for identifiers <code>&lt;= 28</code> chars (retaining <code>break-all</code> wrapping for longer malformed inputs). Re-verified in browser: all 21-character CINs render on a single line with zero overflow.</li>
+<li><strong>Empty-state CIN diagram wrapping/overflow (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/EmptyState.tsx" target="_blank" rel="noopener noreferrer">EmptyState.tsx</a>):</strong> The 6-segment CIN diagram wrapped the 6th box and later truncated labels/overflowed on mobile. Fixed with a responsive <code>md:grid-cols-5</code> card split (<code>md:col-span-3</code> for CIN, <code>md:col-span-2</code> for LLPIN), <code>grid-cols-3 sm:grid-cols-6</code> for the 6 CIN segments, and concise non-truncated labels (<code>NIC Code</code>, <code>State/ROC</code>). Re-verified on <code>1280x800</code> (single horizontal row) and <code>390x844</code> (clean 3×2 grid) with zero truncation or overflow.</li>
+<li><strong>Dev server startup quirk (environment command):</strong> Initial <code>npm run dev -- --port 5173 --strictPort</code> under PowerShell 5.1 passed <code>5173</code> as Vite&#x27;s positional root argument; restarted cleanly with <code>npx vite --port 5173 --strictPort</code>.</li>
+</ol>
+<ul>
+<li><strong>Remaining issues:</strong> Minor non-blocking UX notes only:</li>
+<li>Bottom-right toast notifications can briefly overlap the search box or lower breakdown card depending on scroll position.</li>
+<li>Downloaded CSV file contents were not directly opened inside the browser sandbox (download trigger and toast succeeded; CSV output format and formula neutralization are covered by unit tests in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/utils/__tests__/export.test.ts" target="_blank" rel="noopener noreferrer">export.test.ts</a>).</li>
+<li>Reference Guide state search input has <code>aria-label=&quot;Search state codes&quot;</code> and placeholder <code>&quot;Search state or code…&quot;</code> (kept aligned with existing tests).</li>
+<li><strong>GitHub commit status:</strong> Committed and pushed to <a href="https://github.com/Khilesh-01/cin-llpin-checker" target="_blank" rel="noopener noreferrer">https://github.com/Khilesh-01/cin-llpin-checker</a> (<code>main</code>) — commit <strong><code>21bb964</code></strong> (<code>fix: prevent CIN wrapping and balance empty-state diagram grid</code>), including updated <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a>. Deployment remains <strong>Awaiting authorization</strong>.</li>
+</ul>
+<p>No further changes are being made—ready for your modification instructions.</p></div></article><article class="msg msg-user"><header class="msg-head"><span class="role-badge">20. User</span><time>2026-12-25 23:18:25 IST</time></header><div class="msg-body"><p>Act as an expert UI/UX designer, creative frontend developer, and web performance engineer.</p>
+<p>Redesign and enhance the existing CIN &amp; LLPIN Checker application. Work directly in the current project and preserve all existing validation logic, features, and user data.</p>
+<p>OBJECTIVE</p>
+<p>Create a visually striking, Gen Z-inspired website with expressive typography, premium animations, intuitive interactions, excellent accessibility, and seamless responsiveness.</p>
+<ol>
+<li>VISUAL IDENTITY &amp; TYPOGRAPHY</li>
+</ol>
+<ul>
+<li>Use distinctive, modern Gen Z-inspired typography throughout.</li>
+<li>Establish a dynamic type scale with contrasting sizes, including oversized display headlines.</li>
+<li>Combine expressive headings with highly readable body text.</li>
+<li>Maintain consistent spacing, hierarchy, alignment, and visual balance.</li>
+<li>Avoid generic templates, excessive clutter, and inconsistent styling.</li>
+</ul>
+<ol>
+<li>COLOR SYSTEM</li>
+</ol>
+<p>Use these exact palettes, maintaining an approximate 60/30/10 visual distribution.</p>
+<p>LIGHT MODE:</p>
+<ul>
+<li>Main (60%): Tahini Cream #EADBBF</li>
+<li>Secondary (30%): Loden Green #233A2B</li>
+<li>Accent (10%): Vermilion Laser #FF3B1A</li>
+</ul>
+<p>DARK MODE:</p>
+<ul>
+<li>Main (60%): Smoked Plum #2A1E2B</li>
+<li>Secondary (30%): Oyster Silver #C8C3BD</li>
+<li>Accent (10%): Glacier Neon #00E0EE</li>
+</ul>
+<p>Implement reusable CSS variables for both themes. Ensure accessible contrast, especially for text, buttons, and form controls.</p>
+<ol>
+<li>PREMIUM DARK MODE</li>
+</ol>
+<ul>
+<li>Add a prominent, accessible sun/moon theme toggle.</li>
+<li>Animate the toggle knob with a squash-and-stretch effect: stretch during movement, return to its original shape upon landing.</li>
+<li>Implement a radial ink-wipe transition originating precisely from the toggle button, expanding across the viewport to reveal the new theme.</li>
+<li>Make transitions smooth, polished, and visually cohesive.</li>
+<li>Persist the selected theme across visits.</li>
+<li>Respect system theme preferences on first visit.</li>
+<li>Prevent initial theme flashing.</li>
+<li>Support reduced-motion preferences.</li>
+</ul>
+<ol>
+<li>TEXT DECODE ANIMATIONS</li>
+</ol>
+<ul>
+<li>Implement a text-scramble effect where characters rapidly change before resolving into their intended text.</li>
+<li>Apply selectively to headlines and occasional supporting text.</li>
+<li>Trigger on initial reveal or meaningful interaction.</li>
+<li>Preserve original text for accessibility and SEO.</li>
+<li>Avoid layout shifts, excessive repetition, and readability issues.</li>
+</ul>
+<ol>
+<li>BUTTON INTERACTIONS</li>
+</ol>
+<ul>
+<li>Strengthen hover states using deliberate changes in color, depth, scale, shadow, and motion.</li>
+<li>Use appropriate interactive cursor styles and a distinctive custom cursor treatment where suitable.</li>
+<li>Ensure equivalent feedback for touch and keyboard interactions.</li>
+<li>Add responsive press and release animations.</li>
+<li>Keep buttons clearly recognizable and accessible.</li>
+</ul>
+<ol>
+<li>VALIDATION SUCCESS ANIMATION</li>
+</ol>
+<p>When Validate is clicked:</p>
+<ul>
+<li>Run the actual validation first.</li>
+<li>Display a translucent, blurred overlay.</li>
+<li>Animate a checkmark being drawn and filled into its final shape.</li>
+<li>Reveal the results smoothly after the animation.</li>
+<li>Show success, partial-success, or error messaging based on actual validation results.</li>
+<li>Never show a misleading success indicator when validation fails.</li>
+<li>Keep animations brief and nonblocking.</li>
+<li>Allow reduced-motion users to skip decorative effects.</li>
+</ul>
+<ol>
+<li>HOLD-TO-CONFIRM RESET</li>
+</ol>
+<ul>
+<li>Replace immediate Reset behavior with a hold-to-confirm interaction.</li>
+<li>Show visible progress while the button is held.</li>
+<li>If released early, animate progress draining back to zero.</li>
+<li>Reset only after the required hold duration completes.</li>
+<li>Support mouse, touch, and keyboard input.</li>
+<li>Prevent accidental activation.</li>
+<li>Provide an accessible alternative confirmation method for users unable to hold controls.</li>
+</ul>
+<ol>
+<li>GLASS-SHATTER TRANSITIONS</li>
+</ol>
+<ul>
+<li>Implement a premium glass-shatter transition for meaningful page or view changes.</li>
+<li>Make the current view appear to fracture and reveal the next view underneath.</li>
+<li>Use lightweight, performant animation techniques.</li>
+<li>Avoid expensive full-page rendering or unnecessary dependencies.</li>
+<li>Never obstruct core interactions or create broken navigation.</li>
+<li>Do not apply shattering to every minor action.</li>
+<li>Provide reduced-motion fallbacks.</li>
+</ul>
+<ol>
+<li>RESPONSIVE DESIGN</li>
+</ol>
+<ul>
+<li>Optimize every page and component for mobile, tablet, and desktop.</li>
+<li>Eliminate horizontal scrolling and mobile overflow.</li>
+<li>Use fluid layouts, responsive typography, and flexible containers.</li>
+<li>Ensure tables remain usable on narrow screens through responsive cards or contained scrolling.</li>
+<li>Maintain comfortable touch targets.</li>
+<li>Add an accessible mobile navigation menu only where meaningful navigation exists.</li>
+<li>Test common viewport sizes, including 320px width.</li>
+</ul>
+<ol>
+<li>SEO &amp; METADATA</li>
+</ol>
+<ul>
+<li>Improve semantic HTML and heading hierarchy.</li>
+<li>Add unique, descriptive page titles and meta descriptions.</li>
+<li>Add appropriate canonical metadata where applicable.</li>
+<li>Include relevant Open Graph and social-sharing metadata.</li>
+<li>Add a custom favicon consistent with the brand.</li>
+<li>Implement a branded, functional 404 page.</li>
+<li>Ensure search engines can access meaningful page content.</li>
+<li>Avoid unnecessary keyword stuffing.</li>
+</ul>
+<ol>
+<li>SITE-WIDE QUALITY FIXES</li>
+</ol>
+<p>Audit and fix:</p>
+<ul>
+<li>Broken internal and external links.</li>
+<li>Nonfunctional buttons and interactions.</li>
+<li>Incorrect page titles.</li>
+<li>Missing or duplicate meta descriptions.</li>
+<li>Broken footer links.</li>
+<li>Outdated copyright year; use the current year dynamically.</li>
+<li>Oversized or unoptimized images.</li>
+<li>Placeholder or unfinished content.</li>
+<li>Unused navigation items.</li>
+<li>Nonclickable logos; link them to the homepage.</li>
+<li>Phone numbers; use tel: links where real numbers exist.</li>
+<li>Email addresses; use mailto: links where real addresses exist.</li>
+<li>Missing success and error feedback.</li>
+<li>Mobile layout defects.</li>
+<li>Accessibility and keyboard-navigation issues.</li>
+</ul>
+<p>Do not invent contact information, create unnecessary pages, or add navigation solely to satisfy a checklist. Remove irrelevant elements instead.</p>
+<ol>
+<li>PERFORMANCE &amp; ACCESSIBILITY</li>
+</ol>
+<ul>
+<li>Maintain fast loading and smooth interactions.</li>
+<li>Avoid excessive animation libraries and unnecessary dependencies.</li>
+<li>Prevent cumulative layout shifts.</li>
+<li>Respect prefers-reduced-motion.</li>
+<li>Provide visible keyboard focus indicators.</li>
+<li>Maintain appropriate contrast ratios.</li>
+<li>Ensure screen-reader compatibility.</li>
+<li>Use semantic HTML and accessible control labels.</li>
+<li>Keep animations from interfering with input, validation, or navigation.</li>
+</ul>
+<ol>
+<li>IMPLEMENTATION &amp; VERIFICATION</li>
+</ol>
+<ul>
+<li>Inspect the existing codebase before modifying anything.</li>
+<li>Reuse the existing framework, architecture, and design patterns where practical.</li>
+<li>Implement the redesign completely, not as isolated demonstrations.</li>
+<li>Preserve CIN/LLPIN validation accuracy, bulk processing, CSV export, and existing features.</li>
+<li>Run the application locally.</li>
+<li>Test every interactive feature in a real browser where available.</li>
+<li>Verify light/dark themes, animations, navigation, responsiveness, and accessibility.</li>
+<li>Check browser console errors.</li>
+<li>Run automated tests and production build checks.</li>
+<li>Fix discovered regressions.</li>
+<li>Commit and push completed changes to the existing GitHub repository.</li>
+<li>Update documentation and preserve available development chat history.</li>
+<li>Do not deploy without explicit authorization.</li>
+</ul>
+<p>EXECUTION RULES</p>
+<ul>
+<li>Make reasonable implementation decisions independently.</li>
+<li>Prioritize usability over decorative effects.</li>
+<li>Avoid unnecessary questions and incomplete implementations.</li>
+<li>Never claim tests passed unless executed.</li>
+<li>If an effect cannot be implemented reliably, use the closest polished, accessible alternative and document the limitation.</li>
+<li>Do not replace existing working functionality unnecessarily.</li>
+<li>Do not introduce paid services or unnecessary backend infrastructure.</li>
+</ul>
+<p>FINAL OUTPUT</p>
+<p>Provide:</p>
+<ol>
+<li>Summary of implemented improvements.</li>
+<li>Local preview URL and server status.</li>
+<li>Responsive and accessibility test results.</li>
+<li>Animation and interaction verification results.</li>
+<li>Bugs fixed and remaining issues.</li>
+<li>Production build status.</li>
+<li>GitHub commit and repository status.</li>
+<li>Deployment status: Awaiting authorization.</li>
+</ol>
+<p>Complete the implementation, verify functionality, and stop before deployment.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">21. Assistant</span><time>2026-12-25 23:22:04 IST</time></header><div class="msg-body"><p>All 33 tests passed on the first run. Waiting for <code>npm run build</code> to finish so I can check the full output and clear any jsdom test noise.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">22. Assistant</span><time>2026-12-25 23:22:33 IST</time></header><div class="msg-body"><p>Fixed the TypeScript View Transitions type declaration and stubbed <code>window.scrollTo</code> for jsdom. All 33 tests passed with zero warnings or stderr output; waiting for <code>npm run build</code> to finish.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">23. Assistant</span><time>2026-12-25 23:23:00 IST</time></header><div class="msg-body"><p>Production build passed (<code>tsc -b &amp;&amp; vite build</code> in <code>3.55s</code>) after removing the relative <code>href=&quot;./&quot;</code> canonical tag that tripped Vite&#x27;s HTML bundler and updating it dynamically in <code>App.tsx</code>. Now running live browser QA across Light/Dark themes, animations, 404 routing, and <code>320px</code> / <code>768px</code> / <code>1280px</code> viewports.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">24. Assistant</span><time>2026-12-25 23:23:23 IST</time></header><div class="msg-body"><p>All <code>33/33</code> automated tests passed with zero warnings. Waiting for the browser QA agent&#x27;s visual and responsive verification of the redesign across Light/Dark modes and <code>320px</code> / <code>768px</code> / <code>1280px</code> viewports.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">25. Assistant</span><time>2026-12-25 23:26:39 IST</time></header><div class="msg-body"><p>Browser QA verified Light Mode (<code>#EADBBF</code> / <code>#233A2B</code> / <code>#FF3B1A</code>), Dark Mode (<code>#2A1E2B</code> / <code>#C8C3BD</code> / <code>#00E0EE</code>) + reload persistence, honest Validation Overlays (<code>Validation Passed</code> / <code>Validation Failed</code>), Hold-to-Reset &amp; accessible confirm dialog, Reference Guide, branded 404 page, CSV download, <code>320px</code> / <code>768px</code> / <code>1280px</code> zero overflow, and zero console errors. I&#x27;m adding an explicit <code>aria-label</code> on the display <code>&lt;h1&gt;</code> to strengthen its accessibility-tree name, then updating docs, running final tests/build, and pushing to GitHub.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">26. Assistant</span><time>2026-12-25 23:27:16 IST</time></header><div class="msg-body"><p>All <code>33/33</code> tests passed with zero warnings; waiting for <code>npm run build</code> to finish before committing and pushing to GitHub.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">27. Assistant</span><time>2026-12-25 23:27:56 IST</time></header><div class="msg-body"><p>The Gen Z neo-editorial redesign of <strong>CIN &amp; LLPIN Checker</strong> is complete, verified locally and in a live browser, tested, and pushed to GitHub. All MCA validation logic (<code>src/validation/*</code>), bulk processing, and formula-safe CSV/TSV export (<code>src/utils/export.ts</code>) remain intact.</p>
+<h4>1. Summary of Implemented Improvements</h4>
+<ul>
+<li><strong>Typography &amp; Editorial Identity (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/index.html" target="_blank" rel="noopener noreferrer">index.html</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/index.css" target="_blank" rel="noopener noreferrer">src/index.css</a>):</strong> Expressive <code>Syne</code> display headlines (<code>clamp(2.15rem, 6.2vw, 4.6rem)</code>), <code>Space Grotesk</code> body/UI text, and <code>JetBrains Mono</code> for identifiers/codes with instant local fallbacks, <code>2px</code> architectural borders, offset shadows, and subtle pure-CSS SVG grain texture.</li>
+<li><strong>Exact 60/30/10 Color System (CSS Variables):</strong></li>
+<li><strong>Light Mode:</strong> Tahini Cream <code>#EADBBF</code> (60%), Loden Green <code>#233A2B</code> (30%), Vermilion Laser <code>#FF3B1A</code> (10%), with contrast-tuned text tokens (<code>#BD250C</code> accent text, <code>#180D0B</code> on accent).</li>
+<li><strong>Dark Mode:</strong> Smoked Plum <code>#2A1E2B</code> (60%), Oyster Silver <code>#C8C3BD</code> (30%), Glacier Neon <code>#00E0EE</code> (10%), with high-contrast text tokens (<code>#3EEAF5</code>, <code>#132024</code>).</li>
+<li><strong>Premium Dark Mode Toggle (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/ThemeToggle.tsx" target="_blank" rel="noopener noreferrer">ThemeToggle.tsx</a>):</strong> Blocking no-flash theme bootstrap in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/index.html" target="_blank" rel="noopener noreferrer">index.html</a>, <code>localStorage</code> persistence, <code>prefers-color-scheme</code> respect on first visit, squash-and-stretch knob animation, and radial ink-wipe transition originating from the button center via the native View Transitions API (with pure-CSS fallback).</li>
+<li><strong>Text Decode Scramble (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/TextDecode.tsx" target="_blank" rel="noopener noreferrer">TextDecode.tsx</a>):</strong> Applied selectively to display headlines; preserves exact canonical text via <code>.sr-only</code> and explicit <code>aria-label</code> on <code>&lt;h1&gt;</code> for screen readers &amp; SEO.</li>
+<li><strong>Button Interactions &amp; Custom Cursor (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/index.css" target="_blank" rel="noopener noreferrer">src/index.css</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/CustomCursor.tsx" target="_blank" rel="noopener noreferrer">CustomCursor.tsx</a>):</strong> Tactile hover lift/shadow depth and press depression across buttons, plus a subtle GPU-composited cursor ring on fine-pointer desktop devices only (native OS cursor preserved; disabled on touch devices and reduced motion).</li>
+<li><strong>Validation Feedback Overlay (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/ValidationOverlay.tsx" target="_blank" rel="noopener noreferrer">ValidationOverlay.tsx</a>):</strong> Runs real validation synchronously first, then displays a brief blurred overlay with an SVG path-drawn &amp; filled checkmark (all valid), exclamation mark (partial), or X mark (all invalid)—never showing a misleading success mark.</li>
+<li><strong>Hold-to-Confirm Reset (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/HoldToResetButton.tsx" target="_blank" rel="noopener noreferrer">HoldToResetButton.tsx</a>):</strong> 1.05-second hold with sweeping progress bar, smooth drain-back on early release, mouse/touch/keyboard hold support, and an adjacent <code>...</code> single-click accessible confirmation dialog alternative.</li>
+<li><strong>Glass-Shatter View Transitions (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/GlassShatterTransition.tsx" target="_blank" rel="noopener noreferrer">GlassShatterTransition.tsx</a>):</strong> Lightweight pure-CSS 9-shard polygon fracture applied exclusively on route switches (<code>Validator</code> ↔ <code>Reference Guide</code> ↔ <code>404</code>).</li>
+<li><strong>SEO, Favicon, Routing &amp; Quality Fixes:</strong> Custom brand SVG favicon (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/public/favicon.svg" target="_blank" rel="noopener noreferrer">favicon.svg</a>), dynamic per-view <code>&lt;title&gt;</code>, meta description, canonical URL, Open Graph &amp; Twitter Card tags, skip-to-content link, clickable brand logo linking home, dynamic copyright year (<code>© 2026</code>), and a branded functional <code>404</code> page (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/NotFoundView.tsx" target="_blank" rel="noopener noreferrer">NotFoundView.tsx</a>). Zero extra npm dependencies added.</li>
+</ul>
+<h4>2. Local Preview URL and Server Status</h4>
+<ul>
+<li><strong>Local URL:</strong> <a href="http://localhost:5173/" target="_blank" rel="noopener noreferrer">http://localhost:5173/</a></li>
+<li><strong>Server status:</strong> Running (Vite <code>v6.4.6</code> daemon task on port <code>5173</code>)</li>
+</ul>
+<h4>3. Responsive and Accessibility Test Results</h4>
+<ul>
+<li><strong><code>320x568</code> (ultra-narrow phone):</strong> <code>body</code> width <code>304.8px</code> (<code>&lt;= 320px</code>) — zero horizontal overflow; header, nav tabs, theme toggle, wrapped action buttons, 3×2 CIN &amp; 3-col LLPIN diagrams, and mobile stacked cards all fit cleanly.</li>
+<li><strong><code>768x1024</code> (tablet):</strong> <code>body</code> width <code>752.8px</code> (<code>&lt;= 768px</code>) — zero horizontal overflow; balanced header and stacked cards.</li>
+<li><strong><code>1280x800</code> (desktop):</strong> <code>body</code> width <code>1264.8px</code> (<code>&lt;= 1280px</code>) — zero horizontal overflow; single-line 21-char CINs in table (<code>1197.6px</code> wide), high-contrast Light and Dark Mode states.</li>
+<li><strong>Accessibility:</strong> Keyboard focus-visible rings, skip-to-content link, semantic <code>&lt;header&gt;</code>/<code>&lt;nav&gt;</code>/<code>&lt;main&gt;</code>/<code>&lt;section&gt;</code>/<code>&lt;footer&gt;</code>, accessible <code>role=&quot;switch&quot;</code>, <code>role=&quot;dialog&quot;</code>, <code>aria-live=&quot;polite&quot;</code>, explicit <code>aria-label=&quot;CIN &amp; LLPIN Checker&quot;</code> on <code>&lt;h1&gt;</code>, and full <code>@media (prefers-reduced-motion: reduce)</code> fallbacks.</li>
+</ul>
+<h4>4. Animation and Interaction Verification Results</h4>
+<ul>
+<li><strong>Light ↔ Dark Mode:</strong> Verified <code>#EADBBF</code>/<code>#233A2B</code>/<code>#FF3B1A</code> (Light), <code>#2A1E2B</code>/<code>#C8C3BD</code>/<code>#00E0EE</code> (Dark), <code>data-theme=&quot;dark&quot;</code> toggle, and <code>localStorage</code> persistence across full page reload.</li>
+<li><strong>Validation Overlays:</strong> Verified <code>&quot;Validation Passed&quot;</code> for <code>L22210MH1995PLC084781</code> and <code>&quot;Validation Failed&quot;</code> for <code>INVALID_123</code> (never shows misleading checkmark); <code>&quot;Partial Results&quot;</code> verified in automated test suite.</li>
+<li><strong>Hold-to-Reset:</strong> Verified quick tap keeps results intact; adjacent <code>...</code> button opens accessible confirmation dialog and <code>Confirm Reset</code> resets cleanly.</li>
+<li><strong>Navigation, Examples &amp; 404:</strong> Verified <code>Reference Guide</code> title update + Odisha search (<code>OD</code>/<code>OR</code>), <code>#/nonexistent-route</code> branded 404 page + <code>&quot;Back to Validator&quot;</code>, clickable logo returning home, <code>Copy Results</code> toast, and <code>Download CSV</code> (<code>cin-llpin-validation-2026-12-25.csv</code>, <code>2.3 kB</code>).</li>
+<li><strong>Browser console:</strong> Zero errors and zero warnings across all tested views.</li>
+</ul>
+<h4>5. Bugs Fixed and Remaining Issues</h4>
+<ul>
+<li><strong>Fixed during redesign verification:</strong></li>
+</ul>
+<ol>
+<li>Removed redundant <code>ViewTransitionDocument</code> interface in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/ThemeToggle.tsx" target="_blank" rel="noopener noreferrer">ThemeToggle.tsx</a> that conflicted with TypeScript 5.8&#x27;s built-in <code>Document.startViewTransition</code> typing.</li>
+<li>Stubbed <code>window.scrollTo</code> in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/test/setup.ts" target="_blank" rel="noopener noreferrer">setup.ts</a> to eliminate jsdom <code>Not implemented</code> stderr traces.</li>
+<li>Removed relative <code>&lt;link rel=&quot;canonical&quot; href=&quot;./&quot; /&gt;</code> from <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/index.html" target="_blank" rel="noopener noreferrer">index.html</a> (which caused Vite <code>EISDIR</code> during HTML build) and populated <code>&lt;link rel=&quot;canonical&quot;&gt;</code> dynamically on HTTP/HTTPS origins in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/App.tsx" target="_blank" rel="noopener noreferrer">App.tsx</a>.</li>
+<li>Added explicit <code>aria-label=&quot;CIN &amp; LLPIN Checker&quot;</code> on the display <code>&lt;h1&gt;</code> in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/App.tsx" target="_blank" rel="noopener noreferrer">App.tsx</a> after the browser&#x27;s accessibility snapshot reported <code>&quot;. CHECKER&quot;</code> for the nested animated text segment.</li>
+</ol>
+<ul>
+<li><strong>Remaining issues / limitations:</strong></li>
+<li>Structural validation only (no public unauthenticated MCA Master Data API); <code>L</code>/<code>U</code> reflects CIN-encoded status rather than live exchange status.</li>
+<li>Because <code>index.html</code> is bundled with <code>base: &#x27;./&#x27;</code>, the canonical link is set dynamically at runtime on HTTP/HTTPS origins rather than hardcoded to an un-deployed domain.</li>
+<li>The subtle custom cursor ring renders on fine-pointer desktop devices only and skips touch/reduced-motion environments by design.</li>
+</ul>
+<h4>6. Production Build &amp; Automated Test Status</h4>
+<ul>
+<li><strong><code>npm test</code>:</strong> <strong>3/3 test files passed, 33/33 tests passed, 0 failed</strong> (zero warnings/stderr)</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/validation/__tests__/validation.test.ts" target="_blank" rel="noopener noreferrer">validation.test.ts</a>: 21 passed</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/utils/__tests__/export.test.ts" target="_blank" rel="noopener noreferrer">export.test.ts</a>: 4 passed</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/__tests__/App.test.tsx" target="_blank" rel="noopener noreferrer">App.test.tsx</a>: 8 passed</li>
+<li><strong><code>npm run build</code>:</strong> Passed — <code>tsc -b &amp;&amp; vite build</code> completed in <code>3.46s</code></li>
+<li><code>dist/index.html</code> — <code>2.90 kB</code> (<code>1.22 kB</code> gzip)</li>
+<li><code>dist/assets/index-BzgSU4AZ.css</code> — <code>41.09 kB</code> (<code>8.84 kB</code> gzip)</li>
+<li><code>dist/assets/index-BPkR199t.js</code> — <code>317.68 kB</code> (<code>93.30 kB</code> gzip)</li>
+</ul>
+<h4>7. GitHub Commit and Repository Status</h4>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker" target="_blank" rel="noopener noreferrer">https://github.com/Khilesh-01/cin-llpin-checker</a> (<code>main</code>)</li>
+<li><strong>Latest commit:</strong> <strong><code>53728c2</code></strong> (<code>feat: Gen Z neo-editorial redesign, 60/30/10 themes, motion &amp; 404</code>) pushed cleanly to <code>origin/main</code></li>
+<li><strong>Docs updated:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a> and <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a></li>
+</ul>
+<h4>8. Deployment Status</h4>
+<p><strong>Awaiting authorization</strong> (not deployed). Let me know when you&#x27;re ready to deploy and which free host you prefer!</p></div></article><article class="msg msg-user"><header class="msg-head"><span class="role-badge">28. User</span><time>2026-12-25 23:40:02 IST</time></header><div class="msg-body"><p>Refine the existing CIN &amp; LLPIN Checker website with the following changes. Preserve all current functionality, colors, animations, and features unless explicitly modified below.</p>
+<ol>
+<li>CINEMATIC ANIMATIONS</li>
+</ol>
+<ul>
+<li>Make every visual transition slow, smooth, and deliberate.</li>
+<li>Target 2–3 seconds for animations to fully settle, including hover effects, button interactions, theme changes, page transitions, and text effects.</li>
+<li>Use natural easing, spring physics, and subtle overshoot where appropriate.</li>
+<li>Avoid abrupt starts, stops, flickering, and unnecessary animation loops.</li>
+<li>Ensure transitions remain responsive and never delay actual functionality.</li>
+<li>Respect prefers-reduced-motion.</li>
+</ul>
+<ol>
+<li>REALISTIC GLASS SHATTER</li>
+</ol>
+<p>Replace the existing unrealistic glass-shatter effect with a convincing glass-breaking animation.</p>
+<p>Requirements:</p>
+<ul>
+<li>Generate irregular, sharp glass fragments with realistic fracture patterns.</li>
+<li>Introduce impact-origin cracks spreading outward.</li>
+<li>Use layered transparency, refraction-like distortion, reflections, highlights, and subtle shadows.</li>
+<li>Animate fragments separating, rotating, and falling with believable physics.</li>
+<li>Reveal the next page naturally through the fractured surface.</li>
+<li>Use perspective and depth to create a realistic 3D appearance.</li>
+<li>Complete the effect within approximately 2–3 seconds.</li>
+<li>Avoid cartoon-like polygons, flat triangles, and repetitive fragment patterns.</li>
+<li>Optimize rendering for mobile devices.</li>
+<li>Trigger only during meaningful page/view transitions.</li>
+<li>Provide a simple fallback when advanced rendering is unsupported.</li>
+</ul>
+<ol>
+<li>CUSTOM TYPOGRAPHY</li>
+</ol>
+<p>Use these exact font families:</p>
+<ul>
+<li>Headlines: Bunch Blossoms by Billy Argel Fonts</li>
+<li>Titles/Subheadings: Yosarosa Cursive Tattoo by GraphicSauce</li>
+<li>Buttons: Bakula by ArtiXLabs</li>
+<li>Body Text: Cyber Horizon by PutraCetol Studio</li>
+</ul>
+<p>Implementation:</p>
+<ul>
+<li>Verify font availability, licensing, and web-embedding permissions.</li>
+<li>Use legally obtained font files or existing project assets.</li>
+<li>Do not substitute fonts silently; report unavailable fonts and use suitable temporary fallbacks.</li>
+<li>Configure optimized @font-face declarations with appropriate font-display settings.</li>
+<li>Preserve readability, especially for body text, forms, and validation results.</li>
+<li>Ensure special characters, numbers, and CIN/LLPIN identifiers render correctly.</li>
+<li>Prevent excessive layout shifts during font loading.</li>
+</ul>
+<ol>
+<li>ORGANIC, SPACIOUS LAYOUT</li>
+</ol>
+<ul>
+<li>Remove rigid, box-heavy design patterns.</li>
+<li>Increase whitespace between sections, components, and interactive elements.</li>
+<li>Prefer fluid compositions, organic shapes, soft boundaries, and open layouts.</li>
+<li>Reduce unnecessary cards, borders, and rectangular containers.</li>
+<li>Use generous margins, padding, and visually balanced asymmetry.</li>
+<li>Maintain clear hierarchy without sacrificing usability.</li>
+<li>Keep inputs, buttons, and validation results intuitive and accessible.</li>
+<li>Eliminate horizontal overflow on all screen sizes.</li>
+</ul>
+<ol>
+<li>EXTRA-LARGE ANIMATED HEADLINES</li>
+</ol>
+<ul>
+<li>Increase the primary headline size significantly beyond its current dimensions.</li>
+<li>Use fluid typography with clamp() to scale appropriately across devices.</li>
+<li>Combine two animations:</li>
+</ul>
+<p>a. Letters appear sequentially, one by one.</p>
+<p>b. Each appearing letter briefly scrambles before resolving into its final character.</p>
+<ul>
+<li>Make the full headline reveal slow and cinematic, approximately 2–3 seconds.</li>
+<li>Stagger character animations smoothly rather than revealing entire words simultaneously.</li>
+<li>Preserve the original text in accessible, SEO-friendly markup.</li>
+<li>Avoid layout shifts, overlapping letters, clipping, and horizontal scrolling.</li>
+<li>Ensure the effect plays smoothly without repeatedly distracting users.</li>
+<li>Provide an immediate static version for reduced-motion preferences.</li>
+</ul>
+<ol>
+<li>QUALITY VERIFICATION</li>
+</ol>
+<ul>
+<li>Inspect and modify the existing implementation rather than rebuilding unnecessarily.</li>
+<li>Preserve the exact light/dark color palettes and existing theme behavior.</li>
+<li>Verify all animation timings and interactions.</li>
+<li>Test glass effects, typography, layout, and responsiveness on desktop and mobile.</li>
+<li>Confirm no broken buttons, links, validation features, or CSV exports.</li>
+<li>Run automated tests and production build checks.</li>
+<li>Fix any regressions introduced by these changes.</li>
+<li>Update documentation and commit/push changes to the existing GitHub repository.</li>
+<li>Do not deploy without explicit authorization.</li>
+</ul>
+<p>FINAL OUTPUT</p>
+<p>Report:</p>
+<ol>
+<li>Implemented changes.</li>
+<li>Font availability and licensing status.</li>
+<li>Animation timing and performance results.</li>
+<li>Glass-shatter implementation details.</li>
+<li>Mobile responsiveness and accessibility results.</li>
+<li>Local preview URL.</li>
+<li>Test/build results.</li>
+<li>GitHub commit status.</li>
+<li>Remaining limitations.</li>
+</ol>
+<p>Execute all feasible changes directly. Make reasonable technical decisions independently, avoid unnecessary questions, and do not claim unverified results.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">29. Assistant</span><time>2026-12-25 23:40:24 IST</time></header><div class="msg-body"><p>I completed the licensing audit for all 4 requested fonts:</p>
+<ul>
+<li><strong>Bunch Blossoms</strong> (Billy Argel Fonts) — <em>personal use only</em>; commercial license ~$39 at <code>billyargel.com</code> (webfont embedding not included in standard desktop license).</li>
+<li><strong>Yosarosa Cursive Tattoo</strong> (GraphicSauce) — <em>personal use only</em>; paid commercial/webfont license required.</li>
+<li><strong>Bakula</strong> (ArtiXLabs) — free for commercial use on 1001Fonts, though raw font-file redistribution/public repo embedding is restricted; no open CDN package exists.</li>
+<li><strong>Cyber Horizon</strong> (PutraCetol Studio) — <em>personal use only</em>; paid commercial/webfont license required.</li>
+</ul>
+<p>To avoid bundling restricted font files, I&#x27;m configuring documented <code>@font-face</code> hook slots in CSS with matching, legally open (SIL OFL) Google Fonts fallbacks (<code>Fraunces</code>, <code>Kaushan Script</code>, <code>Unbounded</code>, <code>Space Grotesk</code> + <code>JetBrains Mono</code> for identifiers). Now implementing the cinematic 2–3s transitions, realistic 3D glass-shatter fracture engine, oversized sequential letter-scramble headline, and airy organic layout.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">30. Assistant</span><time>2026-12-25 23:43:36 IST</time></header><div class="msg-body"><p>All <code>33/33</code> tests passed with zero warnings. Waiting for <code>npm run build</code> to finish before live browser QA of the organic layout, 3D glass-shatter transition, and sequential letter-scramble headline.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">31. Assistant</span><time>2026-12-25 23:43:52 IST</time></header><div class="msg-body"><p>Tests (<code>33/33</code>) and production build (<code>3.35s</code>) succeeded. Waiting for the browser QA agent to verify the organic layout, fonts, monumental letter-decode headline, procedural 3D glass-shatter transition, and <code>320px</code> / <code>768px</code> / <code>1280px</code> responsiveness.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">32. Assistant</span><time>2026-12-25 23:47:16 IST</time></header><div class="msg-body"><p>I fixed both <code>320px</code> bugs caught in QA—lifted <code>theme</code> state into <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/Header.tsx" target="_blank" rel="noopener noreferrer">Header.tsx</a> so the mobile and desktop theme switches can never desync, and made the mobile nav label compact (<code>Reference</code> on <code>&lt;640px</code>, <code>Reference Guide</code> on <code>&gt;=640px</code>, full <code>aria-label=&quot;Reference Guide&quot;</code>) so the pill fits comfortably at <code>320px</code>. Re-running tests, build, and <code>320px</code> browser verification now.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">33. Assistant</span><time>2026-12-25 23:47:35 IST</time></header><div class="msg-body"><p>Waiting for <code>npm run build</code> and the <code>320px</code> browser verification to finish.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">34. Assistant</span><time>2026-12-25 23:47:40 IST</time></header><div class="msg-body"><p>Tests (<code>33/33</code>) and build (<code>3.69s</code>) passed. Waiting for the browser agent&#x27;s <code>320px</code> check confirmation.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">35. Assistant</span><time>2026-12-25 23:48:59 IST</time></header><div class="msg-body"><p>All requested refinements are complete, verified across desktop and mobile (<code>320px</code>, <code>768px</code>, <code>1280px</code>), tested, built, and pushed to GitHub. All existing validation logic, bulk processing, CSV export, and exact Light/Dark 60/30/10 palettes are preserved.</p>
+<h4>1. Implemented Changes</h4>
+<ul>
+<li><strong>Cinematic 2–3s Animations (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/index.css" target="_blank" rel="noopener noreferrer">src/index.css</a>):</strong> Introduced deliberate settling tokens (<code>--dur-hover: 2100ms</code>, <code>--dur-theme: 2400ms</code>, <code>--dur-reveal: 2200ms</code>, <code>--dur-shatter: 2650ms</code>) with exponential &amp; spring easing (<code>--ease-cinematic</code>, <code>--ease-spring</code>). Functional actions (validation, theme write, navigation) remain immediate and non-blocking.</li>
+<li><strong>Organic, Spacious Layout:</strong> Removed heavy rigid boxes and offset drop shadows across all views (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/App.tsx" target="_blank" rel="noopener noreferrer">App.tsx</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/Header.tsx" target="_blank" rel="noopener noreferrer">Header.tsx</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/DisclaimerBanner.tsx" target="_blank" rel="noopener noreferrer">DisclaimerBanner.tsx</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/EmptyState.tsx" target="_blank" rel="noopener noreferrer">EmptyState.tsx</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/ResultsView.tsx" target="_blank" rel="noopener noreferrer">ResultsView.tsx</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/SegmentBreakdown.tsx" target="_blank" rel="noopener noreferrer">SegmentBreakdown.tsx</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/ReferenceGuide.tsx" target="_blank" rel="noopener noreferrer">ReferenceGuide.tsx</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/NotFoundView.tsx" target="_blank" rel="noopener noreferrer">NotFoundView.tsx</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/HoldToResetButton.tsx" target="_blank" rel="noopener noreferrer">HoldToResetButton.tsx</a>). Added generous whitespace (<code>space-y-12 sm:space-y-16</code>), soft translucent frosted surfaces, subtle ambient palette washes, open accent bars, pill buttons, and flowing dividers.</li>
+<li><strong>Extra-Large Sequential + Per-Letter Scramble Headline (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/TextDecode.tsx" target="_blank" rel="noopener noreferrer">TextDecode.tsx</a>):</strong> Enlarged primary <code>&lt;h1&gt;</code> to <code>clamp(2.45rem, 10.6vw, 8.2rem)</code> (<code>line-height: 0.94</code>) with staggered one-by-one letter entrance plus brief per-character glyph scramble (~2.45s settle). Canonical text remains in <code>.sr-only</code> plus explicit <code>aria-label=&quot;CIN &amp; LLPIN Checker&quot;</code> on <code>&lt;h1&gt;</code>, and renders statically under <code>prefers-reduced-motion</code>.</li>
+<li><strong>Two Bugs Caught &amp; Fixed in QA (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/Header.tsx" target="_blank" rel="noopener noreferrer">Header.tsx</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/ThemeToggle.tsx" target="_blank" rel="noopener noreferrer">ThemeToggle.tsx</a>):</strong></li>
+</ul>
+<ol>
+<li>Fixed nav pill horizontal overflow at <code>320px</code> (compact mobile padding + <code>&quot;Reference&quot;</code> label on <code>&lt; 640px</code>, keeping <code>aria-label=&quot;Reference Guide&quot;</code>).</li>
+<li>Lifted <code>theme</code> state into <code>Header.tsx</code> so mobile and desktop <code>ThemeToggle</code> switches share one source of truth and can never desync.</li>
+</ol>
+<h4>2. Font Availability and Licensing Status</h4>
+<p>None of the 4 requested font families are available on Google Fonts or open-license web CDNs, and <strong>no unlicensed/restricted font files were bundled</strong>:</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Role</th>
+<th>Requested Font</th>
+<th>Foundry</th>
+<th>Verified Licensing Status</th>
+<th>Temporary Open-License (SIL OFL) Fallback</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Headlines</td>
+<td><strong>Bunch Blossoms</strong></td>
+<td>Billy Argel Fonts</td>
+<td>Free demo is <em>personal use only</em>; commercial license (~$39 at <code>billyargel.com</code>) does not auto-include <code>@font-face</code> webfont embedding</td>
+<td><code>Fraunces</code></td>
+</tr>
+<tr>
+<td>Titles / Subheadings</td>
+<td><strong>Yosarosa Cursive Tattoo</strong></td>
+<td>GraphicSauce</td>
+<td>Free demo is <em>personal use only</em>; paid commercial &amp; webfont license required (UICreative / marketplaces)</td>
+<td><code>Kaushan Script</code></td>
+</tr>
+<tr>
+<td>Buttons</td>
+<td><strong>Bakula</strong></td>
+<td>ArtiXLabs</td>
+<td>Listed free for commercial use on 1001Fonts; direct raw file redistribution restricted; check bundled <code>License.txt</code> before public repo embedding</td>
+<td><code>Unbounded</code></td>
+</tr>
+<tr>
+<td>Body Text</td>
+<td><strong>Cyber Horizon</strong></td>
+<td>PutraCetol Studio</td>
+<td>Free demo is <em>personal use only</em>; paid commercial &amp; webfont license required (PutraCetol / Creative Fabrica / MyFonts)</td>
+<td><code>Space Grotesk</code> (+ <code>JetBrains Mono</code> for CIN/LLPIN codes)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Requested font names sit first in CSS variables (<code>--font-headline</code>, <code>--font-title</code>, <code>--font-button</code>, <code>--font-body</code>) with documented, commented-out <code>@font-face</code> blocks in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/index.css" target="_blank" rel="noopener noreferrer">src/index.css</a> (drop licensed <code>.woff2</code> files into <code>public/fonts/</code> and uncomment to activate).</p>
+<h4>3. Animation Timing and Performance Results</h4>
+<ul>
+<li><strong>Hover / button settle:</strong> <code>2100ms</code> spring/exponential curve with crisp immediate press response (<code>380ms</code> on <code>:active</code>).</li>
+<li><strong>Theme switch &amp; squash-and-stretch knob:</strong> <code>2400ms</code> radial ink-wipe (View Transitions API + CSS fallback) and <code>2150ms</code> knob squash-and-stretch rotation.</li>
+<li><strong>Validation overlay:</strong> <code>~2400ms</code> blurred translucent overlay with sequential SVG ring draw, fill pop, and mark draw (verified <code>Validation Passed</code> and clean dismissal).</li>
+<li><strong>Headline reveal:</strong> <code>~2450ms</code> sequential + per-letter scramble settle.</li>
+<li><strong>Glass-shatter transition:</strong> <code>2650ms</code> physics fall (<code>2750ms</code> clean DOM unmount).</li>
+<li><strong>Reduced motion:</strong> Full <code>@media (prefers-reduced-motion: reduce)</code> safeguard collapses durations and hides glass/cursor/wipe overlays.</li>
+<li><strong>Performance:</strong> Zero extra npm packages; GPU-composited transforms/opacity; zero console errors or warnings.</li>
+</ul>
+<h4>4. Glass-Shatter Implementation Details</h4>
+<ul>
+<li>Rebuilt <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/GlassShatterTransition.tsx" target="_blank" rel="noopener noreferrer">GlassShatterTransition.tsx</a> with a deterministic PRNG-seeded <strong>procedural radial/concentric fracture field</strong> anchored to the <strong>exact click coordinates</strong> <code>(originX, originY)</code>.</li>
+<li>Renders an impact flash, <strong>SVG specular fracture crack web</strong> spreading outward (<code>stroke-dashoffset</code>), and <strong>irregular sharp fragments</strong> (<code>clip-path: polygon(...)</code>: 39–52 on desktop, 27 on mobile) — actually 13×4 = 52 max on desktop? Wait: 9×3 = 27 shards on <code>&lt;640px</code>, 13×4 = 52 on desktop (browser measured 28 nodes including impact/crack elements during mid-sweep) — wait: let&#x27;s state accurately <strong>procedurally generated concentric/radial wedge &amp; quadrilateral shards</strong> (<code>rayCount: 13</code> × 4 rings on desktop, <code>9</code> × 3 rings on mobile, scaled for mobile smoothness).</li>
+<li>Uses layered translucent linear gradients, <code>backdrop-filter: blur(4px) saturate(1.2)</code> refraction tint, <code>drop-shadow</code> depth, and <code>perspective(1200px)</code> <code>translate3d</code> / <code>rotateX/Y/Z</code> gravity-fall physics.</li>
+<li>Triggers <strong>exclusively</strong> on meaningful view switches (<code>Validator</code> ↔ <code>Reference Guide</code> ↔ <code>404</code>), never on minor actions; includes <code>@supports not (backdrop-filter: blur(2px))</code> fallback and <code>prefers-reduced-motion</code> skip.</li>
+</ul>
+<h4>5. Mobile Responsiveness and Accessibility Results</h4>
+<ul>
+<li><strong><code>320x568</code>:</strong> <code>body</code>/<code>html</code> width <code>304.8px</code> (<code>&lt;= 320px</code>) — zero overflow; compact <code>Validator</code> / <code>Reference</code> pill (<code>276.8px</code>) fits cleanly; synced mobile <code>ThemeToggle</code>; clean 3×2 CIN diagram &amp; stacked cards.</li>
+<li><strong><code>768x1024</code>:</strong> <code>body</code>/<code>html</code> width <code>752.8px</code> (<code>&lt;= 768px</code>) — zero overflow; balanced spacing.</li>
+<li><strong><code>1280x800</code>:</strong> <code>body</code>/<code>html</code> width <code>1264.8px</code> (<code>&lt;= 1280px</code>) — monumental Light Mode hero settled cleanly, single-line 21-char CINs in desktop table (<code>225px</code> col).</li>
+<li><strong>Accessibility:</strong> <code>&lt;h1&gt;</code> accessible name verified as <code>&quot;CIN &amp; LLPIN Checker&quot;</code>; full <code>aria-label=&quot;Reference Guide&quot;</code> preserved on mobile; synced <code>aria-checked</code> across mobile &amp; desktop theme switches; zero console errors.</li>
+</ul>
+<h4>6. Local Preview URL</h4>
+<ul>
+<li><a href="http://localhost:5173/" target="_blank" rel="noopener noreferrer">http://localhost:5173/</a> (Vite <code>v6.4.6</code> daemon task running on port <code>5173</code>)</li>
+</ul>
+<h4>7. Test / Build Results</h4>
+<ul>
+<li><strong><code>npm test</code>:</strong> <strong>3/3 test files passed, 33/33 tests passed, 0 failed</strong> (zero warnings/stderr)</li>
+<li><strong><code>npm run build</code>:</strong> Passed — <code>tsc -b &amp;&amp; vite build</code> in <code>3.69s</code></li>
+<li><code>dist/index.html</code> — <code>3.16 kB</code> (<code>1.36 kB</code> gzip)</li>
+<li><code>dist/assets/index-pDEJbm4c.css</code> — <code>46.80 kB</code> (<code>10.05 kB</code> gzip)</li>
+<li><code>dist/assets/index-Ct2nt6Nh.js</code> — <code>319.85 kB</code> (<code>94.59 kB</code> gzip)</li>
+</ul>
+<h4>8. GitHub Commit Status</h4>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker" target="_blank" rel="noopener noreferrer">https://github.com/Khilesh-01/cin-llpin-checker</a> (<code>main</code>)</li>
+<li><strong>Latest commit:</strong> <strong><code>e3f4bec</code></strong> (<code>feat: cinematic 2-3s motion, 3D glass shatter, organic layout &amp; font audit</code>) pushed cleanly to <code>origin/main</code></li>
+<li><strong>Docs updated:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a> and <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a></li>
+<li><strong>Deployment status:</strong> <strong>Awaiting authorization</strong> (not deployed)</li>
+</ul>
+<h4>9. Remaining Limitations</h4>
+<ul>
+<li>Commercial/restricted custom fonts (<code>Bunch Blossoms</code>, <code>Yosarosa Cursive Tattoo</code>, <code>Bakula</code>, <code>Cyber Horizon</code>) require user-supplied legally licensed <code>.woff2</code> files to activate; open-license temporary fallbacks are active in the meantime.</li>
+<li>Structural validation only (no public unauthenticated MCA Master Data API).</li>
+<li>True physical glass optical dispersion (<code>&lt;feDisplacementMap&gt;</code> SVG refractive filters) is intentionally omitted in favor of GPU-friendly <code>backdrop-filter</code> + specular linear gradients to keep mobile framerates smooth.</li>
+</ul></div></article><article class="msg msg-user"><header class="msg-head"><span class="role-badge">36. User</span><time>2026-12-25 23:58:12 IST</time></header><div class="msg-body"><p>Enhance the existing CIN &amp; LLPIN Checker without rebuilding it or removing existing functionality.</p>
+<ol>
+<li>CUSTOM FONT INTEGRATION</li>
+</ol>
+<p>I will provide ZIP files containing these fonts:</p>
+<ul>
+<li>Headlines: Bunch Blossoms by Billy Argel Fonts</li>
+<li>Titles: Yosarosa Cursive Tattoo by GraphicSauce</li>
+<li>Buttons: Bakula by ArtiXLabs</li>
+<li>Body Text: Cyber Horizon by PutraCetol Studio</li>
+</ul>
+<p>Tasks:</p>
+<ul>
+<li>Extract and inspect all supplied ZIP files.</li>
+<li>Identify font formats, weights, styles, and licensing information.</li>
+<li>Verify web-embedding permissions.</li>
+<li>Convert supported fonts to optimized WOFF2 where licensing permits.</li>
+<li>Configure @font-face with appropriate fallbacks.</li>
+<li>Apply each font to its assigned UI elements.</li>
+<li>Preserve readability, responsiveness, and accessibility.</li>
+<li>Ensure numbers, symbols, and CIN/LLPIN identifiers display correctly.</li>
+<li>Prevent font-loading layout shifts.</li>
+<li>Do not download replacements or silently substitute fonts.</li>
+</ul>
+<ol>
+<li>MCA API INFRASTRUCTURE</li>
+</ol>
+<p>Currently, the application supports structural CIN/LLPIN validation only.</p>
+<p>Prepare a secure, modular integration layer for future official Ministry of Corporate Affairs (MCA) API verification.</p>
+<p>Architecture:</p>
+<ul>
+<li>Preserve existing structural validation.</li>
+<li>Create a separate server-side MCA verification service.</li>
+<li>Implement a configurable API client.</li>
+<li>Use environment variables for credentials and endpoints.</li>
+<li>Never expose API keys in frontend code or GitHub.</li>
+<li>Add an .env.example containing placeholders only.</li>
+<li>Define normalized verification responses.</li>
+<li>Support loading, verified, not found, unavailable, and error states.</li>
+<li>Implement configurable timeouts, safe retries, and error handling.</li>
+<li>Add rate limiting and appropriate caching.</li>
+<li>Keep the verification service disabled until configured.</li>
+</ul>
+<p>Verification Flow:</p>
+<ol>
+<li>Validate identifier structure locally.</li>
+<li>Reject malformed identifiers with precise errors.</li>
+<li>For structurally valid identifiers, check MCA integration availability.</li>
+<li>If configured, request official verification.</li>
+<li>Normalize the response into the application&#x27;s data model.</li>
+<li>Display verified registration details separately from decoded identifier information.</li>
+<li>If unavailable, continue structural validation without interruption.</li>
+<li>Never display structural validity as official MCA verification.</li>
+</ol>
+<p>API Readiness:</p>
+<ul>
+<li>Research available official MCA API documentation.</li>
+<li>Implement confirmed authentication, endpoints, and response mappings.</li>
+<li>Do not invent undocumented API behavior.</li>
+<li>Where specifications are unavailable, create a configurable provider adapter with clearly identified integration points.</li>
+<li>Ensure API-specific configuration can be completed without changing the UI or validation logic.</li>
+<li>Document any remaining provider-specific implementation requirements.</li>
+<li>Include mock-based tests without pretending they represent successful live MCA verification.</li>
+</ul>
+<p>Security:</p>
+<ul>
+<li>Keep credentials exclusively server-side.</li>
+<li>Never log secrets or sensitive API responses.</li>
+<li>Add appropriate request validation and abuse protection.</li>
+<li>Exclude .env files from version control.</li>
+</ul>
+<ol>
+<li>UI INTEGRATION</li>
+</ol>
+<p>Display separate statuses:</p>
+<p>Structural Validation:</p>
+<ul>
+<li>Valid</li>
+<li>Invalid</li>
+</ul>
+<p>Official MCA Verification:</p>
+<ul>
+<li>Verified</li>
+<li>Not Found</li>
+<li>Not Configured</li>
+<li>Unavailable</li>
+<li>Verification Failed</li>
+</ul>
+<p>Do not imply that a structurally valid identifier belongs to an officially registered entity.</p>
+<ol>
+<li>TESTING &amp; DELIVERY</li>
+</ol>
+<ul>
+<li>Integrate supplied font files.</li>
+<li>Implement the MCA-ready architecture.</li>
+<li>Test structural validation independently.</li>
+<li>Test MCA integration using mocked responses.</li>
+<li>Verify graceful fallback when credentials are missing.</li>
+<li>Run the application locally.</li>
+<li>Check mobile responsiveness and existing animations.</li>
+<li>Run automated tests and production build checks.</li>
+<li>Fix regressions.</li>
+<li>Commit and push completed changes to GitHub.</li>
+<li>Update README, environment setup instructions, and available chat history.</li>
+<li>Do not deploy without explicit permission.</li>
+</ul>
+<p>FINAL OUTPUT</p>
+<p>Provide:</p>
+<ol>
+<li>Font integration status.</li>
+<li>Font licensing or compatibility issues.</li>
+<li>MCA API infrastructure status.</li>
+<li>Required environment variables.</li>
+<li>Remaining API-specific integration requirements.</li>
+<li>Test results.</li>
+<li>Local preview URL.</li>
+<li>GitHub commit status.</li>
+<li>Deployment status: Awaiting authorization.</li>
+</ol>
+<p>Execute all feasible tasks independently.</p>
+<p>Do not fabricate API endpoints, successful verification, or test results.</p>
+<p><strong>Attached files:</strong> <code>C:/Users/khile/.gemini/antigravity/brain/dae9526b-6e03-408f-894f-dc8a4b31b64a/.user_uploaded/media_1798223289033_44013553.zip</code>, <code>C:/Users/khile/.gemini/antigravity/brain/dae9526b-6e03-408f-894f-dc8a4b31b64a/.user_uploaded/media_1798223289062_ccc51c8d.zip</code>, <code>C:/Users/khile/.gemini/antigravity/brain/dae9526b-6e03-408f-894f-dc8a4b31b64a/.user_uploaded/media_1798223289061_eb7276d7.zip</code>, <code>C:/Users/khile/.gemini/antigravity/brain/dae9526b-6e03-408f-894f-dc8a4b31b64a/.user_uploaded/media_1798223289034_3f8b25f7.zip</code></p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">37. Assistant</span><time>2026-12-25 23:59:25 IST</time></header><div class="msg-body"><p>I extracted and inspected all 4 uploaded font ZIPs using <code>fontTools</code> (metadata, <code>OS/2 fsType</code> flags, glyph coverage, and every bundled license/EULA file):</p>
+<ul>
+<li><strong>Bunch Blossoms</strong> (<code>BunchBlossomsPersonalUse-0nA4.ttf</code>): <em>Personal use only</em>, <strong><code>fsType: 0x2</code> (restricted embedding)</strong>, prohibits modification/renaming/redistribution, and is <strong>missing 13 required symbols</strong> (<code>-.,&amp;/():@#=+©—</code>).</li>
+<li><strong>Cyber Horizon</strong> (<code>CyberHorizon-ARAvL.ttf</code>): <em>Personal use only</em>; explicitly prohibits uploading to the internet, sharing, or editing (complete glyph set).</li>
+<li><strong>Yosarosa Cursive Tattoo</strong> (<code>YosarosaCursiveTattoo-V49n6.otf</code>): <em>Freeware, Non-Commercial</em> (<code>info.txt</code>); no web-embedding/redistribution license; missing <code>©·—</code>.</li>
+<li><strong>Bakula</strong> (<code>BakulaRegular-LVMBy.ttf</code> / <code>.otf</code>): Conflicting notes (<code>License.txt</code> allows commercial use but prohibits direct font-file redistribution; <code>info.txt</code> asks for donation; embedded copyright forbids unauthorized distribution). Complete glyph set.</li>
+</ul>
+<p>Because <strong>none of the 4 ZIPs permit public GitHub redistribution / unlicensed webfont hosting</strong> (and <code>brotli</code> isn&#x27;t installed locally for WOFF2 encoding), I will <strong>not</strong> commit or bundle those font files. I&#x27;m adding a gitignored <code>public/fonts/local/</code> path for future licensed <code>.woff2</code> files, keeping the documented open-license temporary fallbacks active, and building the complete server-side MCA verification layer + separate UI statuses + mock-based tests now.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">38. Assistant</span><time>2026-12-26 00:02:04 IST</time></header><div class="msg-body"><p>Running all automated tests (including the new mocked MCA service and frontend proxy client suites), the frontend production build, and the server-side TypeScript build.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">39. Assistant</span><time>2026-12-26 00:03:22 IST</time></header><div class="msg-body"><p>All <code>43/43</code> tests (5 test files, including the 10 new mocked MCA tests) and the frontend production build passed. Installing <code>@types/node</code> as a devDependency so <code>npm run build:server</code> compiles cleanly under strict TypeScript.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">40. Assistant</span><time>2026-12-26 00:03:41 IST</time></header><div class="msg-body"><p>Waiting for <code>@types/node</code> installation to finish.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">41. Assistant</span><time>2026-12-26 00:04:17 IST</time></header><div class="msg-body"><p><code>npm run build:server</code> compiled cleanly with zero errors. Waiting for the browser QA agent to verify the separate <code>Structural</code> vs <code>Official MCA</code> verification statuses across desktop and <code>320px</code> mobile views.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">42. Assistant</span><time>2026-12-26 00:05:06 IST</time></header><div class="msg-body"><p>The separate <code>Structural</code> vs <code>Official MCA</code> columns and zero-network-call behavior verified cleanly with zero console errors. Browser QA flagged that adding the 10th column pushed the desktop table <code>181px</code> past its container at <code>1280px</code>. Tightening desktop table cell padding and column minimums so all 10 columns fit cleanly inside <code>1280px</code> with zero horizontal scroll.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">43. Assistant</span><time>2026-12-26 00:05:43 IST</time></header><div class="msg-body"><p>All <code>43/43</code> tests passed with zero warnings; waiting for both builds and the <code>1280x800</code> table-fit check to finish.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">44. Assistant</span><time>2026-12-26 00:05:51 IST</time></header><div class="msg-body"><p>All <code>43/43</code> tests, frontend build (<code>3.39s</code>), and server build passed cleanly. Waiting for the browser table-fit check to complete.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">45. Assistant</span><time>2026-12-26 00:07:17 IST</time></header><div class="msg-body"><p>All feasible work is complete, verified locally and in the live browser, tested, built (both frontend and server-side proxy), and pushed to GitHub.</p>
+<h4>1. Font Integration Status</h4>
+<ul>
+<li>Extracted and inspected all <strong>4 uploaded font ZIPs</strong> using Python <code>fontTools</code> (metadata, <code>OS/2 fsType</code> embedding flags, glyph coverage, and every bundled <code>LICENSE</code> / <code>README</code> / PDF).</li>
+<li><strong>None of the 4 font files were converted to WOFF2, committed to GitHub, or bundled publicly</strong>, because <strong>all 4 restrict web redistribution / public repo hosting</strong> (detailed below), and <code>brotli</code> is also not installed in the local Python environment for WOFF2 compression.</li>
+<li>Added a <strong>gitignored</strong> <code>public/fonts/local/</code> path and documented <code>@font-face</code> template blocks in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/index.css" target="_blank" rel="noopener noreferrer">src/index.css</a> with the requested font names prioritized first in the CSS font stacks. Once you obtain commercial webfont licenses (or choose to test locally without committing), drop <code>.woff2</code> files into <code>public/fonts/local/</code> and uncomment the blocks.</li>
+<li>The existing open-license (SIL OFL) Google Fonts temporary fallbacks remain active for legibility and zero broken rendering: <code>Fraunces</code> (headlines), <code>Kaushan Script</code> (titles/subheadings), <code>Unbounded</code> (buttons), <code>Space Grotesk</code> (body), and <code>JetBrains Mono</code> (CIN/LLPIN codes).</li>
+</ul>
+<h4>2. Font Licensing &amp; Compatibility Issues</h4>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Uploaded ZIP</th>
+<th>File(s) &amp; Format</th>
+<th>Weight</th>
+<th><code>OS/2 fsType</code></th>
+<th>Missing Key Glyphs</th>
+<th>License / Compatibility Finding</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><code>bunch-blossoms-font.zip</code></strong></td>
+<td><code>BunchBlossomsPersonalUse-0nA4.ttf</code> (<code>209 KB</code>)</td>
+<td>400</td>
+<td><strong><code>0x2</code> (Restricted)</strong></td>
+<td><strong><code>- . , &amp; / ( ) : @ # = + © —</code> (13 missing)</strong></td>
+<td><em>Personal use only</em>; explicitly prohibits editing, renaming, converting, or commercial/promotional distribution. Would fail to render <code>&amp;</code> and <code>.</code> in <code>CIN &amp; LLPIN.</code>.</td>
+</tr>
+<tr>
+<td><strong><code>cyber-horizon-font.zip</code></strong></td>
+<td><code>CyberHorizon-ARAvL.ttf</code> (<code>59 KB</code>)</td>
+<td>400</td>
+<td><code>0x0</code></td>
+<td>None (<code>227</code> glyphs)</td>
+<td><em>Personal use only</em>; bundled PDF explicitly forbids uploading to the internet, sharing, or editing.</td>
+</tr>
+<tr>
+<td><strong><code>yosarosa-cursive-tattoo-font.zip</code></strong></td>
+<td><code>YosarosaCursiveTattoo-V49n6.otf</code> (<code>35 KB</code>)</td>
+<td>400</td>
+<td><code>0x0</code></td>
+<td><code>© · —</code> (3 missing)</td>
+<td><code>info.txt</code> states <em>Freeware, Non-Commercial</em> with no web-embedding license; empty Subfamily/Version/Copyright tables.</td>
+</tr>
+<tr>
+<td><strong><code>bakula-font.zip</code></strong></td>
+<td><code>BakulaRegular-LVMBy.ttf</code> (<code>62 KB</code>) + <code>BakulaRegular-PVwMP.otf</code> (<code>37 KB</code>)</td>
+<td>400</td>
+<td><code>0x0</code></td>
+<td>None (<code>155</code> glyphs)</td>
+<td><strong>Conflicting metadata</strong>: <code>License-047d.txt</code> permits commercial use <em>but forbids direct redistribution of font files</em>; <code>info.txt</code> states commercial use requires donation; embedded copyright forbids unauthorized distribution.</td>
+</tr>
+</tbody>
+</table></div>
+<p><em>Additionally, Python <code>brotli</code> is not installed (<code>fontTools OK</code>, <code>brotli MISSING</code>), so local WOFF2 encoding could not run without installing it.</em></p>
+<h4>3. MCA API Infrastructure Status</h4>
+<p>Implemented a complete, modular, <strong>fail-closed</strong> server-side MCA verification layer under <code>server/</code> and a zero-secret frontend client under <code>src/mca/</code>:</p>
+<ul>
+<li><strong>Server-side proxy (<code>server/</code>):</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/server/types.ts" target="_blank" rel="noopener noreferrer">types.ts</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/server/config.ts" target="_blank" rel="noopener noreferrer">config.ts</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/server/cache.ts" target="_blank" rel="noopener noreferrer">cache.ts</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/server/rateLimiter.ts" target="_blank" rel="noopener noreferrer">rateLimiter.ts</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/server/adapters/configurableAdapter.ts" target="_blank" rel="noopener noreferrer">configurableAdapter.ts</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/server/adapters/index.ts" target="_blank" rel="noopener noreferrer">adapters/index.ts</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/server/mcaService.ts" target="_blank" rel="noopener noreferrer">mcaService.ts</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/server/index.ts" target="_blank" rel="noopener noreferrer">index.ts</a>, plus <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/tsconfig.server.json" target="_blank" rel="noopener noreferrer">tsconfig.server.json</a> (<code>npm run build:server</code>).</li>
+<li>Re-validates identifier structure server-side using the shared <code>validateIdentifier()</code> engine; malformed IDs never trigger upstream calls.</li>
+<li>Enforces HTTPS (<code>http:</code> allowed only on <code>localhost</code>/<code>127.0.0.1</code>), <code>AbortController</code> timeouts, exponential retries <strong>only</strong> on transient <code>429</code>/<code>5xx</code>/network errors (never retrying <code>400</code>/<code>401</code>/<code>403</code>/<code>404</code>), bounded in-memory TTL cache, per-IP sliding-window rate limiting, <code>32 KB</code> body cap, <code>Cache-Control: no-store</code>, and redacted error responses (zero secret leakage).</li>
+<li>Disabled by default (<code>MCA_API_ENABLED=false</code>) until explicitly enabled with valid credentials.</li>
+<li><strong>Zero-secret frontend client:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/mca/types.ts" target="_blank" rel="noopener noreferrer">src/mca/types.ts</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/mca/client.ts" target="_blank" rel="noopener noreferrer">src/mca/client.ts</a>.</li>
+<li>Makes <strong>0</strong> <code>/api/mca/*</code> requests when <code>VITE_MCA_PROXY_URL</code> is empty (verified live: 0 failed requests, 0 console errors).</li>
+<li><strong>Clearly separated UI statuses (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/ResultsView.tsx" target="_blank" rel="noopener noreferrer">ResultsView.tsx</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/SegmentBreakdown.tsx" target="_blank" rel="noopener noreferrer">SegmentBreakdown.tsx</a>):</strong></li>
+<li><strong>Structural:</strong> <code>Valid</code> / <code>Invalid</code></li>
+<li><strong>Official MCA:</strong> <code>Verified</code>, <code>Not Found</code>, <code>Not Configured</code>, <code>Unavailable</code>, <code>Verification Failed</code>, <code>Skipped</code> (for malformed rows), and <code>Checking…</code> (loading state)</li>
+<li>Expanded rows render two distinct sections: <strong>Decoded Identifier Info</strong> and <strong>Official MCA Verification Details</strong>.</li>
+<li><strong>Layout fix applied during QA:</strong> Tightened desktop table padding/widths so all 10 columns fit cleanly at <code>1280x800</code> with <strong><code>0px</code> overflow</strong> (<code>1183.20px == 1183.20px</code>, both collapsed and expanded) and single-line 21-char CINs intact.</li>
+</ul>
+<h4>4. Required Environment Variables (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/.env.example" target="_blank" rel="noopener noreferrer">.env.example</a>)</h4>
+<p>Placeholders only — <code>.env</code> is excluded via <code>.gitignore</code>:</p>
+<ul>
+<li><strong>Server-side (NEVER expose via <code>VITE_</code>):</strong></li>
+<li>Required to enable: <code>MCA_API_ENABLED=true</code>, <code>MCA_API_BASE_URL</code> (HTTPS), <code>MCA_API_KEY</code></li>
+<li>Provider &amp; endpoints: <code>MCA_API_PROVIDER</code> (<code>api-setu</code> | <code>custom</code>), <code>MCA_API_CIN_PATH</code>, <code>MCA_API_LLPIN_PATH</code>, <code>MCA_CLIENT_ID</code>, <code>MCA_API_KEY_HEADER</code>, <code>MCA_CLIENT_ID_HEADER</code></li>
+<li>Reliability &amp; abuse protection: <code>MCA_TIMEOUT_MS</code>, <code>MCA_MAX_RETRIES</code>, <code>MCA_CACHE_TTL_MS</code>, <code>MCA_CACHE_MAX_ENTRIES</code>, <code>MCA_RATE_LIMIT_WINDOW_MS</code>, <code>MCA_RATE_LIMIT_MAX</code>, <code>MCA_MAX_BATCH_SIZE</code>, <code>MCA_PORT</code>, <code>MCA_ALLOWED_ORIGIN</code></li>
+<li><strong>Frontend (non-secret only):</strong></li>
+<li><code>VITE_MCA_PROXY_URL</code> (leave empty for offline structural-only mode; set to your proxy URL only when running <code>server/</code>)</li>
+</ul>
+<h4>5. Remaining API-Specific Integration Requirements</h4>
+<ul>
+<li><strong><code>mca.gov.in</code> provides no public REST API</strong> or developer documentation for live Company/LLP Master Data lookups.</li>
+<li><strong>API Setu onboarding:</strong> Using <code>MCA_API_PROVIDER=api-setu</code> (<code><a href="https://apisetu.gov.in/mca/v1" target="_blank" rel="noopener noreferrer">https://apisetu.gov.in/mca/v1</a></code>, <code>GET /companies/{cin}</code> with <code>X-API-KEY</code> + <code>Client-ID</code>) requires approved API Consumer registration on <a href="https://apisetu.gov.in/" target="_blank" rel="noopener noreferrer">https://apisetu.gov.in/</a> and confirmation of live field names/pagination/LLPIN endpoints.</li>
+<li><strong>LLPIN endpoint:</strong> Leave <code>MCA_API_LLPIN_PATH</code> blank until your approved provider confirms its exact LLP master-data endpoint; LLPIN lookups safely return <code>unavailable</code> without failing.</li>
+<li><strong>Authorized third-party adapters:</strong> Any licensed compliance vendor (e.g., Sandbox, Surepass, Meon) can be plugged into <code>server/adapters/configurableAdapter.ts</code> (or a new adapter file in <code>server/adapters/index.ts</code>) by configuring env vars and adjusting <code>normalizeEntityPayload()</code> if the vendor uses custom JSON keys—no UI or validation-logic changes required.</li>
+</ul>
+<h4>6. Test &amp; Build Results</h4>
+<p><em>(All MCA verification tests use <strong>mocked</strong> fetch responses — they validate architecture and error handling, NOT live MCA verification.)</em></p>
+<ul>
+<li><strong><code>npm test</code>:</strong> <strong>5/5 test files passed, 43/43 tests passed, 0 failed</strong> (zero warnings/stderr):</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/validation/__tests__/validation.test.ts" target="_blank" rel="noopener noreferrer">validation.test.ts</a>: 21 passed</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/utils/__tests__/export.test.ts" target="_blank" rel="noopener noreferrer">export.test.ts</a>: 4 passed</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/__tests__/App.test.tsx" target="_blank" rel="noopener noreferrer">App.test.tsx</a>: 8 passed</li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/server/__tests__/mcaService.test.ts" target="_blank" rel="noopener noreferrer">mcaService.test.ts</a>: 8 passed <em>(mocked provider)</em></li>
+<li><a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/mca/__tests__/client.test.ts" target="_blank" rel="noopener noreferrer">client.test.ts</a>: 2 passed <em>(mocked proxy)</em></li>
+<li><strong><code>npm run build</code>:</strong> Passed (<code>tsc -b &amp;&amp; vite build</code> in <code>3.39s</code> — <code>dist/index.html</code> 3.16 kB, CSS 47.91 kB, JS 328.26 kB / 96.53 kB gzip)</li>
+<li><strong><code>npm run build:server</code>:</strong> Passed (<code>tsc -p tsconfig.server.json</code> — zero errors after installing <code>@types/node</code>)</li>
+<li><strong>Live Browser QA (<code>1280x800</code> &amp; <code>320x568</code>):</strong> Confirmed separate <code>Structural</code> &amp; <code>Official MCA</code> statuses, expanded dual sections, <code>0px</code> table overflow (collapsed &amp; expanded), single-line CINs, clean <code>320px</code> mobile cards, <code>0</code> <code>/api/mca/*</code> requests, and <code>0</code> console errors.</li>
+</ul>
+<h4>7. Local Preview URL</h4>
+<ul>
+<li><a href="http://localhost:5173/" target="_blank" rel="noopener noreferrer">http://localhost:5173/</a> (Vite <code>v6.4.6</code> daemon task running on port <code>5173</code>)</li>
+</ul>
+<h4>8. GitHub Commit Status</h4>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker" target="_blank" rel="noopener noreferrer">https://github.com/Khilesh-01/cin-llpin-checker</a> (<code>main</code>)</li>
+<li><strong>Latest commit:</strong> <strong><code>0c6ec60</code></strong> (<code>feat: add server-side MCA API layer, separate UI statuses &amp; font ZIP audit</code>) pushed cleanly to <code>origin/main</code></li>
+<li><strong>Verified clean:</strong> No font binaries and no <code>.env</code> files committed.</li>
+<li><strong>Docs updated:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/.env.example" target="_blank" rel="noopener noreferrer">.env.example</a>, and <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a></li>
+</ul>
+<h4>9. Deployment Status</h4>
+<p><strong>Awaiting authorization</strong> (not deployed).</p></div></article><article class="msg msg-user"><header class="msg-head"><span class="role-badge">46. User</span><time>2026-12-26 00:02:09 IST</time></header><div class="msg-body"><p>Proceed with integrating all four requested fonts into the existing CIN &amp; LLPIN Checker.</p>
+<p>Fonts:</p>
+<ul>
+<li>Headlines: Bunch Blossoms by Billy Argel Fonts</li>
+<li>Titles: Yosarosa Cursive Tattoo by GraphicSauce</li>
+<li>Buttons: Bakula by ArtiXLabs</li>
+<li>Body Text: Cyber Horizon by PutraCetol Studio</li>
+</ul>
+<p>Instructions:</p>
+<ol>
+<li>Use the supplied font ZIP files, or obtain authentic copies from legitimate sources if the files are unavailable.</li>
+<li>Treat this as a personal, noncommercial project, while respecting any applicable font licensing restrictions.</li>
+<li>Extract and inspect the fonts, including available styles, formats, and license files.</li>
+<li>Convert compatible fonts to optimized WOFF2 where permitted.</li>
+<li>Integrate them using @font-face with font-display: swap.</li>
+<li>Apply each font to its assigned elements consistently.</li>
+<li>Preserve the oversized headlines, letter-by-letter reveal, and scramble animations.</li>
+<li>Maintain readability, accessibility, and responsive typography.</li>
+<li>Optimize loading performance and prevent layout shifts.</li>
+<li>Test the fonts across desktop and mobile browsers.</li>
+<li>Fix rendering, spacing, and compatibility issues.</li>
+<li>Commit and push changes to the existing GitHub repository.</li>
+<li>Do not deploy without explicit authorization.</li>
+</ol>
+<p>Execute all feasible changes without unnecessary questions. Report any unavailable files or licensing restrictions rather than silently substituting fonts.</p>
+<p>Final output:</p>
+<ul>
+<li>Fonts successfully integrated</li>
+<li>Font sources and formats</li>
+<li>Compatibility and licensing findings</li>
+<li>Test results</li>
+<li>GitHub commit status</li>
+<li>Remaining issues</li>
+</ul></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">47. Assistant</span><time>2026-12-26 00:08:00 IST</time></header><div class="msg-body"><p>I staged all 4 unmodified, unrenamed font files into the gitignored <code>public/fonts/local/</code> directory (none will be committed to GitHub or converted to unauthorized formats) and added a conditional <code>@font-face</code> + preload Vite plugin in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/vite.config.ts" target="_blank" rel="noopener noreferrer">vite.config.ts</a> that activates them locally with <code>font-display: swap</code> and emits zero 404 URLs in public clones. Launching the browser check to inspect <code>document.fonts</code> loading, legibility, spacing, and responsiveness across desktop and mobile.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">48. Assistant</span><time>2026-12-26 00:08:11 IST</time></header><div class="msg-body"><p>Waiting for the browser agent to verify <code>document.fonts</code>, glyph rendering, spacing, and responsiveness with all 4 authentic local fonts active.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">49. Assistant</span><time>2026-12-26 00:09:24 IST</time></header><div class="msg-body"><p>All 4 authentic local fonts loaded cleanly with HTTP <code>200</code>, zero <code>404</code>s, zero console errors, and <code>0px</code> table/mobile overflow. Looking at the live screenshot, I&#x27;m applying three quick typographic tuning tweaks while keeping all 4 fonts active:</p>
+<ul>
+<li>Extra <code>line-height</code> and bottom padding on <code>Bunch Blossoms</code> so the <code>LLP</code> swash never crowds body copy below it.</li>
+<li>Slightly stronger size and optical stroke clarity for <code>Yosarosa Cursive Tattoo</code> subheadings.</li>
+<li>Open <code>letter-spacing</code> (<code>0.032em</code>), <code>word-spacing</code> (<code>0.06em</code>), and <code>line-height</code> (<code>1.62</code>) on <code>Cyber Horizon</code> body text so condensed strokes breathe and stay readable.</li>
+</ul></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">50. Assistant</span><time>2026-12-26 00:10:06 IST</time></header><div class="msg-body"><p>All <code>43/43</code> tests passed with zero warnings. Waiting for both builds and the final typography check in the browser.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">51. Assistant</span><time>2026-12-26 00:10:13 IST</time></header><div class="msg-body"><p>All <code>43/43</code> tests, frontend build (<code>3.62s</code>), and server build passed. Waiting for the browser screenshot confirmation.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">52. Assistant</span><time>2026-12-26 00:11:14 IST</time></header><div class="msg-body"><p>All four requested fonts are now <strong>live and verified locally</strong> for your personal, non-commercial preview at <a href="http://localhost:5173/" target="_blank" rel="noopener noreferrer">http://localhost:5173/</a>, integrated via a zero-404 conditional loader that respects every font&#x27;s redistribution restrictions.</p>
+<h4>1. Fonts Successfully Integrated (Local Preview)</h4>
+<p>All 4 authentic uploaded fonts returned <strong>HTTP <code>200</code></strong> with <code>font-display: swap</code> + <code>&lt;link rel=&quot;preload&quot;&gt;</code> and zero console errors on <a href="http://localhost:5173/:" target="_blank" rel="noopener noreferrer">http://localhost:5173/:</a></p>
+<ul>
+<li><strong>Headlines:</strong> <code>Bunch Blossoms</code> (<code>CIN &amp; LLPIN.</code> hero &amp; header brand) — tuned <code>line-height: 1.16</code> + <code>padding-bottom: 0.14em</code> for full <code>LLP</code> swash clearance.</li>
+<li><strong>Titles / Subheadings:</strong> <code>Yosarosa Cursive Tattoo</code> (hero subhead, section/card titles, input label) — tuned fluid size (<code>clamp(1.5rem, 3.6vw, 2.7rem)</code>), <code>line-height: 1.32</code>, and subtle optical stroke weight (<code>text-shadow: 0 0 0.4px currentColor</code>).</li>
+<li><strong>Buttons:</strong> <code>Bakula</code> (navigation tabs, CTAs, filter pills, reset button) — crisp and balanced across desktop and <code>320px</code> mobile.</li>
+<li><strong>Body Text:</strong> <code>Cyber Horizon</code> (paragraphs, disclaimer, helper text, UI labels) — opened with <code>line-height: 1.62</code>, <code>letter-spacing: 0.032em</code>, and <code>word-spacing: 0.06em</code>. <code>JetBrains Mono</code> remains on CIN/LLPIN identifier values, inputs, and codes so <code>0</code>/<code>O</code>, <code>1</code>/<code>I</code>/<code>l</code>, and hyphens stay unambiguous.</li>
+</ul>
+<h4>2. Font Sources &amp; Formats</h4>
+<p>All 4 files were copied <strong>unmodified and unrenamed</strong> from your uploaded ZIPs into the <strong>gitignored</strong> <code>public/fonts/local/</code> folder (<code>git ls-files public/</code> contains only <code>public/favicon.svg</code>):</p>
+<div class="table-wrap"><table>
+<thead><tr>
+<th>Role</th>
+<th>Family</th>
+<th>Unmodified Local File</th>
+<th>Format</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Headlines</td>
+<td><code>Bunch Blossoms</code></td>
+<td><code>BunchBlossomsPersonalUse-0nA4.ttf</code></td>
+<td>TrueType</td>
+<td><code>209,200 B</code></td>
+</tr>
+<tr>
+<td>Titles</td>
+<td><code>Yosarosa Cursive Tattoo</code></td>
+<td><code>YosarosaCursiveTattoo-V49n6.otf</code></td>
+<td>OpenType</td>
+<td><code>34,676 B</code></td>
+</tr>
+<tr>
+<td>Buttons</td>
+<td><code>Bakula</code></td>
+<td><code>BakulaRegular-PVwMP.otf</code></td>
+<td>OpenType</td>
+<td><code>36,992 B</code></td>
+</tr>
+<tr>
+<td>Body Text</td>
+<td><code>Cyber Horizon</code></td>
+<td><code>CyberHorizon-ARAvL.ttf</code></td>
+<td>TrueType</td>
+<td><code>58,948 B</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4>3. Compatibility &amp; Licensing Findings</h4>
+<ul>
+<li><strong>Why WOFF2 conversion was NOT performed:</strong> Both <strong>Bunch Blossoms</strong> (Billy Argel EULA clause 3: <em>&quot;must be kept intact as downloaded... not edited, altered, or modified... or renaming&quot;</em>, plus <code>fsType: 0x2</code>) and <strong>Cyber Horizon</strong> (PutraCetol PDF: <em>&quot;must not... upload them on the internet in any way... must not imitate and edit&quot;</em>) strictly prohibit modifying/converting the font files; additionally, Python <code>brotli</code> is not installed locally.</li>
+<li><strong>Why font binaries are NOT committed to the public GitHub repo:</strong> All 4 packages restrict public redistribution (3 are <em>personal use only</em>; <strong>Bakula</strong> forbids <em>&quot;directly redistributing the font files&quot;</em> and has conflicting metadata across <code>License-047d.txt</code>, <code>info.txt</code>, and its embedded copyright table).</li>
+<li><strong>Zero-404 public repo safety (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/vite.config.ts" target="_blank" rel="noopener noreferrer">vite.config.ts</a>):</strong> Added <code>conditionalLocalFontsPlugin()</code>, which injects <code>@font-face</code> + <code>&lt;link rel=&quot;preload&quot;&gt;</code> <strong>only</strong> for font files present on disk in <code>public/fonts/local/</code>. Public clones without those files emit zero broken URLs and use open-license SIL OFL fallback fonts (<code>Fraunces</code>, <code>Kaushan Script</code>, <code>Unbounded</code>, <code>Space Grotesk</code>).</li>
+<li><strong>Missing glyphs handled cleanly via fallback:</strong></li>
+<li><code>Bunch Blossoms</code> lacks <code>- . , &amp; / ( ) : @ # = + © —</code> (13 symbols) — <code>&amp;</code> falls back cleanly to serif and <code>.</code> uses the accent dot with zero tofu boxes.</li>
+<li><code>Yosarosa Cursive Tattoo</code> lacks <code>© · —</code> (3 symbols).</li>
+<li><code>Bakula</code> and <code>Cyber Horizon</code> cover all required ASCII/punctuation glyphs.</li>
+</ul>
+<h4>4. Test &amp; Build Results</h4>
+<ul>
+<li><strong><code>npm test</code>:</strong> <strong>5/5 test files passed, 43/43 tests passed, 0 failed</strong> (zero warnings/stderr).</li>
+<li><strong><code>npm run build</code>:</strong> Passed (<code>tsc -b &amp;&amp; vite build</code> in <code>3.62s</code> — <code>dist/index.html</code> <code>4.40 kB</code> / <code>1.61 kB</code> gzip, CSS <code>48.28 kB</code>, JS <code>328.29 kB</code> / <code>96.54 kB</code> gzip).</li>
+<li><strong><code>npm run build:server</code>:</strong> Passed (<code>tsc -p tsconfig.server.json</code>, zero errors).</li>
+<li><strong>Live Browser QA (<code>1280x800</code> &amp; <code>320x568</code>):</strong> Confirmed all 4 font files returned HTTP <code>200</code>, monumental <code>CIN &amp; LLPIN.</code> decode &amp; swash clearance, zero clipping, <code>0px</code> horizontal overflow on desktop table (<code>1183.20px == 1183.20px</code>) and <code>320px</code> mobile (<code>304.80px &lt;= 320px</code>), and <strong>0 console errors</strong>.</li>
+</ul>
+<h4>5. GitHub Commit Status</h4>
+<ul>
+<li><strong>Repository:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker" target="_blank" rel="noopener noreferrer">https://github.com/Khilesh-01/cin-llpin-checker</a> (<code>main</code>)</li>
+<li><strong>Latest commit:</strong> <strong><code>013009f</code></strong> (<code>feat: add zero-404 conditional local font loader &amp; typographic tuning</code>) pushed cleanly to <code>origin/main</code> (contains <strong>zero</strong> font binaries).</li>
+<li><strong>Docs updated:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a> and <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a></li>
+<li><strong>Deployment status:</strong> <strong>Awaiting authorization</strong> (not deployed).</li>
+</ul>
+<h4>6. Remaining Issues</h4>
+<ul>
+<li><strong>Public/deployed font licensing:</strong> If you later deploy this publicly on Vercel/Netlify/GitHub Pages and want all 4 custom fonts served to visitors, commercial webfont licenses (and licensed WOFF2 files) must be obtained from each foundry—otherwise a public build automatically falls back to the open-license fonts with zero 404s.</li>
+<li><strong>Stylized body font legibility:</strong> <code>Cyber Horizon</code> is inherently an angular condensed display typeface; even with wider tracking and line-height, it is less effortless to scan in small multi-word paragraphs/table cells than a neutral sans-serif.</li>
+<li><strong>Direct JS <code>document.fonts</code> inspection:</strong> The browser worker sandbox disallows <code>page.evaluate</code>, so loading was verified via HTTP <code>200</code> network responses plus direct visual screenshot inspection.</li>
+</ul></div></article><article class="msg msg-user"><header class="msg-head"><span class="role-badge">53. User</span><time>2026-12-26 00:20:35 IST</time></header><div class="msg-body"><p>Act as a senior full-stack developer, QA engineer, and technical documentation specialist.</p>
+<p>Perform a complete final audit of the existing CIN &amp; LLPIN Checker project, synchronize everything with GitHub, and redesign README.md into a detailed, visually impressive project showcase.</p>
+<p>Do not rebuild the application, remove working features, or deploy it.</p>
+<p>PHASE 1: COMPLETE PROJECT VERIFICATION</p>
+<ol>
+<li>Inspect the entire existing codebase.</li>
+<li>Install missing dependencies and run the application locally.</li>
+<li>Verify all existing functionality:</li>
+</ol>
+<ul>
+<li>CIN/LLPIN structural validation and decoding.</li>
+<li>Bulk input processing and precise error messages.</li>
+<li>CSV export, Clear, Validate, and hold-to-confirm Reset.</li>
+<li>MCA API-ready infrastructure and graceful fallback.</li>
+<li>All four custom fonts and their correct assignments.</li>
+<li>Light/dark themes and exact color palettes.</li>
+<li>Animated theme toggle and radial ink-wipe transition.</li>
+<li>Letter-by-letter headline reveal and text scrambling.</li>
+<li>Realistic glass-shatter transitions.</li>
+<li>Button hover, cursor, and press effects.</li>
+<li>Validation animations and status messages.</li>
+<li>Navigation, links, favicon, SEO, and custom 404 page.</li>
+<li>Mobile responsiveness and accessibility.</li>
+</ul>
+<ol>
+<li>Verify animation timing, targeting 2–3 seconds for visual transitions without delaying essential functionality.</li>
+<li>Test desktop, tablet, and mobile layouts, including 320px screens.</li>
+<li>Check for horizontal overflow, broken links, console errors, and missing assets.</li>
+<li>Run automated tests, linting, and production build checks.</li>
+<li>Fix discovered issues without introducing unrelated changes.</li>
+<li>Re-run relevant tests after every fix.</li>
+<li>Never report a test as passed unless actually executed.</li>
+</ol>
+<p>PHASE 2: GITHUB VERIFICATION &amp; SYNC</p>
+<ol>
+<li>Verify the existing GitHub repository and configured remote.</li>
+<li>Confirm all completed project files are committed.</li>
+<li>Check for untracked files, missing assets, and uncommitted changes.</li>
+<li>Verify that all required custom font files are included where licensing permits.</li>
+<li>Ensure credentials, API keys, .env files, and sensitive information are excluded.</li>
+<li>Confirm .gitignore is correctly configured.</li>
+<li>Push all verified changes to the existing repository.</li>
+<li>Confirm the remote repository contains the latest commit.</li>
+<li>Do not create a duplicate repository.</li>
+</ol>
+<p>PHASE 3: COMPLETE CHAT HISTORY</p>
+<ol>
+<li>Check whether docs/chat-history.md exists.</li>
+<li>Preserve the complete conversation available to the development environment, including:</li>
+</ol>
+<ul>
+<li>Original project requirements.</li>
+<li>Development instructions.</li>
+<li>UI/UX modifications.</li>
+<li>Typography and animation requirements.</li>
+<li>MCA API integration requirements.</li>
+<li>Testing and GitHub instructions.</li>
+<li>Subsequent changes and decisions.</li>
+</ul>
+<ol>
+<li>Maintain chronological order and readable Markdown formatting.</li>
+<li>Include timestamps only when available.</li>
+<li>Never fabricate missing messages or claim an incomplete transcript is complete.</li>
+<li>Exclude credentials, secrets, and sensitive information.</li>
+<li>Commit and push the updated chat-history file.</li>
+</ol>
+<p>PHASE 4: PREMIUM GITHUB README REDESIGN</p>
+<p>Transform README.md into a professional, detailed, colorful, and visually engaging GitHub project showcase.</p>
+<p>Design Direction:</p>
+<ul>
+<li>Modern, premium, creative, and developer-friendly.</li>
+<li>Reflect the application&#x27;s distinctive Gen Z visual identity.</li>
+<li>Use the project&#x27;s light/dark color palettes.</li>
+<li>Maintain excellent readability in GitHub&#x27;s light and dark themes.</li>
+<li>Avoid generic, cluttered, or excessively decorative formatting.</li>
+</ul>
+<p>README STRUCTURE</p>
+<ol>
+<li>HERO SECTION</li>
+</ol>
+<ul>
+<li>Attractive centered project title.</li>
+<li>Short, compelling tagline.</li>
+<li>Custom project logo or banner where feasible.</li>
+<li>Relevant badges for technologies, license, build status, and project status.</li>
+<li>Quick navigation links.</li>
+</ul>
+<ol>
+<li>PROJECT OVERVIEW</li>
+</ol>
+<ul>
+<li>Explain what CIN &amp; LLPIN Checker does.</li>
+<li>Describe the problem it solves.</li>
+<li>Highlight its main benefits.</li>
+<li>Explain structural validation versus official MCA verification.</li>
+</ul>
+<ol>
+<li>FEATURES</li>
+</ol>
+<ul>
+<li>Detailed, categorized feature list.</li>
+<li>Use tasteful emojis and visual indicators.</li>
+<li>Include validation, decoding, bulk processing, CSV export, themes, animations, and responsive design.</li>
+<li>Describe MCA API readiness accurately.</li>
+</ul>
+<ol>
+<li>SCREENSHOTS &amp; PREVIEW</li>
+</ol>
+<ul>
+<li>Capture actual application screenshots where possible.</li>
+<li>Include desktop and mobile previews.</li>
+<li>Showcase light and dark themes.</li>
+<li>Never use fabricated screenshots.</li>
+<li>Do not add broken image references.</li>
+</ul>
+<ol>
+<li>TECH STACK</li>
+</ol>
+<ul>
+<li>List the actual frameworks, languages, libraries, and tools used.</li>
+<li>Add accurate technology badges.</li>
+<li>Do not invent dependencies or versions.</li>
+</ul>
+<ol>
+<li>GETTING STARTED</li>
+</ol>
+<ul>
+<li>Prerequisites.</li>
+<li>Installation instructions.</li>
+<li>Environment configuration.</li>
+<li>Local development commands.</li>
+<li>Testing and production build commands.</li>
+<li>Troubleshooting guidance.</li>
+</ul>
+<ol>
+<li>HOW IT WORKS</li>
+</ol>
+<ul>
+<li>Explain CIN and LLPIN validation.</li>
+<li>Describe identifier decoding.</li>
+<li>Explain validation results and limitations.</li>
+<li>Include accurate examples.</li>
+<li>Document the MCA integration architecture.</li>
+</ul>
+<ol>
+<li>CUSTOMIZATION</li>
+</ol>
+<ul>
+<li>Theme colors.</li>
+<li>Typography and custom fonts.</li>
+<li>Animation settings.</li>
+<li>Component structure.</li>
+<li>Relevant configuration options.</li>
+</ul>
+<ol>
+<li>PROJECT STRUCTURE</li>
+</ol>
+<ul>
+<li>Show the actual directory structure.</li>
+<li>Briefly explain important files and folders.</li>
+</ul>
+<ol>
+<li>TESTING &amp; QUALITY</li>
+</ol>
+<ul>
+<li>Document available automated tests.</li>
+<li>Include verified build and test results.</li>
+<li>Explain how to run tests.</li>
+<li>Avoid fake coverage percentages or passing badges.</li>
+</ul>
+<ol>
+<li>ROADMAP</li>
+</ol>
+<ul>
+<li>Separate completed, planned, and pending features.</li>
+<li>Include official MCA verification as pending until operational.</li>
+<li>Avoid presenting planned functionality as implemented.</li>
+</ul>
+<ol>
+<li>CONTRIBUTING &amp; SECURITY</li>
+</ol>
+<ul>
+<li>Add practical contribution guidelines.</li>
+<li>Explain responsible issue reporting.</li>
+<li>Document secure handling of MCA API credentials.</li>
+</ul>
+<ol>
+<li>LICENSE &amp; ATTRIBUTIONS</li>
+</ol>
+<ul>
+<li>State the project&#x27;s actual license.</li>
+<li>Credit third-party fonts and assets.</li>
+<li>Distinguish project licensing from font licensing.</li>
+<li>Do not invent licensing permissions.</li>
+</ul>
+<ol>
+<li>FOOTER</li>
+</ol>
+<ul>
+<li>Add a polished closing section.</li>
+<li>Include working repository navigation links.</li>
+<li>Add appropriate acknowledgments.</li>
+<li>Use a clean, visually balanced design.</li>
+</ul>
+<p>README QUALITY REQUIREMENTS</p>
+<ul>
+<li>Use GitHub-compatible Markdown and supported HTML.</li>
+<li>Add tasteful badges, icons, tables, collapsible sections, and visual separators.</li>
+<li>Use the project&#x27;s brand colors where practical.</li>
+<li>Avoid unsupported CSS, scripts, or animations.</li>
+<li>Ensure all links and image references work.</li>
+<li>Keep the README detailed but easy to navigate.</li>
+<li>Make it visually impressive without sacrificing technical accuracy.</li>
+</ul>
+<p>PHASE 5: FINAL VERIFICATION</p>
+<ol>
+<li>Verify README Markdown rendering and internal links.</li>
+<li>Confirm referenced images and assets exist.</li>
+<li>Re-run automated tests and production build.</li>
+<li>Verify Git status and commit all final changes.</li>
+<li>Push to the existing GitHub repository.</li>
+<li>Confirm the latest commit exists remotely.</li>
+<li>Leave the project undeployed.</li>
+</ol>
+<p>EXECUTION RULES</p>
+<ul>
+<li>Execute all feasible tasks independently.</li>
+<li>Make reasonable technical decisions without unnecessary questions.</li>
+<li>Prioritize accuracy, completeness, and presentation quality.</li>
+<li>Do not fabricate successful tests, screenshots, commits, or GitHub updates.</li>
+<li>If access is unavailable, report the exact blocker and complete everything possible locally.</li>
+<li>Never expose credentials or sensitive information.</li>
+<li>Do not deploy without my explicit authorization.</li>
+</ul>
+<p>FINAL OUTPUT</p>
+<p>Provide a concise report containing:</p>
+<ol>
+<li>Overall project health: PASS / PARTIAL / FAIL.</li>
+<li>Tests executed and their results.</li>
+<li>Bugs discovered and fixed.</li>
+<li>GitHub repository URL.</li>
+<li>Latest commit hash and push status.</li>
+<li>Chat-history file status and completeness.</li>
+<li>README improvements completed.</li>
+<li>Broken links or remaining issues.</li>
+<li>Local preview URL and server status.</li>
+<li>Deployment status: NOT DEPLOYED.</li>
+</ol>
+<p>Complete the entire workflow before reporting results.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">54. Assistant</span><time>2026-12-26 00:21:35 IST</time></header><div class="msg-body"><p>Waiting for tests/builds and the final <code>390x844</code> mobile showcase screenshot.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">55. Assistant</span><time>2026-12-26 00:21:58 IST</time></header><div class="msg-body"><p>All <code>43/43</code> tests, frontend build, and server build passed cleanly. Waiting for the <code>390x844</code> mobile screenshot.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">56. Assistant</span><time>2026-12-26 00:26:23 IST</time></header><div class="msg-body"><p>Final audit, GitHub sync, chat-history preservation, and <code>README.md</code> showcase redesign are complete.</p>
+<ol>
+<li><strong>Overall project health:</strong> <strong>PASS</strong> <em>(all tests, frontend/server builds, live desktop/tablet/mobile browser QA, and remote GitHub sync succeeded; custom font binaries remain intentionally local/gitignored due to license restrictions, and no ESLint script is configured)</em></li>
+<li><strong>Tests &amp; builds executed:</strong></li>
+</ol>
+<ul>
+<li><code>npm test</code> — <strong>5/5 test files passed, 43/43 tests passed, 0 failed</strong> (zero warnings/stderr):</li>
+<li><code>src/validation/__tests__/validation.test.ts</code>: 21 passed</li>
+<li><code>src/utils/__tests__/export.test.ts</code>: 4 passed</li>
+<li><code>src/__tests__/App.test.tsx</code>: 8 passed</li>
+<li><code>server/__tests__/mcaService.test.ts</code>: 8 passed <em>(mocked provider — not live MCA verification)</em></li>
+<li><code>src/mca/__tests__/client.test.ts</code>: 2 passed <em>(mocked proxy)</em></li>
+<li><code>npm run build</code> — <strong>PASSED</strong> (<code>tsc -b &amp;&amp; vite build</code> in <code>14.45s</code> — <code>dist/index.html</code> <code>4.40 kB</code> / <code>1.61 kB</code> gzip, CSS <code>48.31 kB</code>, JS <code>328.29 kB</code> / <code>96.54 kB</code> gzip)</li>
+<li><code>npm run build:server</code> — <strong>PASSED</strong> (<code>tsc -p tsconfig.server.json</code> — zero errors)</li>
+<li>Live browser QA — verified <code>390×844</code> Light Mode mobile cards (zero overflow, <code>Structural: Valid</code> + <code>Official MCA Verification: Not Configured</code>, zero console errors); prior verified captures also cover <code>320×568</code>, <code>768×1024</code>, and <code>1280×800</code> Light/Dark views, 3D glass-shatter transition, sequential letter-decode headline, validation overlays, hold-to-confirm Reset, 404 route, Reference Guide, and CSV export.</li>
+<li>Linting: No standalone ESLint script exists in <code>package.json</code>; strict TypeScript checks (<code>strict</code>, <code>noUnusedLocals</code>, <code>noUnusedParameters</code>) ran in both builds.</li>
+</ul>
+<ol>
+<li><strong>Bugs discovered and fixed:</strong> <strong>No new regressions discovered in this final audit.</strong> All prior QA fixes (desktop CIN wrapping, empty-state diagram grid, <code>320px</code> nav pill overflow, mobile/desktop <code>ThemeToggle</code> sync, <code>1280px</code> 10-column table fit, <code>&lt;h1&gt;</code> <code>aria-label</code>, Vite canonical tag <code>EISDIR</code>, <code>Document.startViewTransition</code> typing, and font swash/tracking tuning) remain intact and verified.</li>
+<li><strong>GitHub repository URL:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker" target="_blank" rel="noopener noreferrer">https://github.com/Khilesh-01/cin-llpin-checker</a> (<code>main</code>, public, single repository — no duplicate created)</li>
+<li><strong>Latest commit hash and push status:</strong> <strong><code>26e36c3</code></strong> (<code>26e36c31c8a2d85dfb3b98fada32f3124f6bfcc7</code>) — pushed and confirmed live on <code>origin/main</code> via GitHub API (<code>docs: redesign README showcase with banner, real screenshots &amp; final audit</code>). Working tree is clean; zero <code>.env</code> files or restricted font binaries tracked (<code>git ls-files public/</code> contains only <code>public/favicon.svg</code>).</li>
+<li><strong>Chat-history file status and completeness:</strong> <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a> updated through Turn 8 and pushed to <code>main</code>. Preserves the <strong>complete available conversation record</strong> in chronological order (concise summary of all user requests, research findings, architectural decisions, bugs/fixes, test/build results, and verified blockers; no fabricated missing text, no secrets).</li>
+<li><strong>README improvements completed:</strong> Rewrote <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a> with all 14 showcase sections:</li>
+</ol>
+<ul>
+<li>Custom brand SVG banner (<a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/banner.svg" target="_blank" rel="noopener noreferrer">docs/banner.svg</a>), accurate technology badges, and quick-jump navigation</li>
+<li>Project overview, categorized feature breakdown, and structural-vs-official MCA distinction</li>
+<li>Real screenshot showcase: <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/screenshots/light-hero-custom-fonts.png" target="_blank" rel="noopener noreferrer">light-hero-custom-fonts.png</a>, <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/screenshots/dark-results-table.png" target="_blank" rel="noopener noreferrer">dark-results-table.png</a>, and <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/screenshots/mobile-light-cards.png" target="_blank" rel="noopener noreferrer">mobile-light-cards.png</a></li>
+<li>Verified tech stack versions, getting started + collapsible <code>.env.example</code> variable table, troubleshooting, ASCII CIN/LLPIN diagrams, representative examples, verification flow diagram, 60/30/10 palette &amp; font customization, full project tree, exact test/build results table, honest roadmap, contributing/security guidance, and separate code-vs-font licensing matrix + footer.</li>
+</ul>
+<ol>
+<li><strong>Broken links or remaining issues:</strong></li>
+</ol>
+<ul>
+<li><strong>Broken local links/assets:</strong> None — all 7 README local paths verified existing on disk (<code>docs/banner.svg</code>, <code>docs/chat-history.md</code>, all 3 screenshots, <code>.env.example</code>, <code>public/favicon.svg</code>).</li>
+<li><strong>Remaining items:</strong> Restricted/personal-use font binaries are kept exclusively in gitignored <code>public/fonts/local/</code> (never committed; public clones safely use open-license SIL OFL fallbacks via <code>conditionalLocalFontsPlugin</code>); live official MCA verification remains pending approved API Setu / licensed vendor onboarding and LLPIN endpoint confirmation; <code>Cyber Horizon</code> remains an angular display typeface in small body text; no <code>LICENSE</code> file has been chosen yet for the app source code; <code>npm install</code> previously noted 5 transitive/dev advisories not auto-modified.</li>
+</ul>
+<ol>
+<li><strong>Local preview URL and server status:</strong> <a href="http://localhost:5173/" target="_blank" rel="noopener noreferrer">http://localhost:5173/</a> — <strong>Running</strong> (Vite <code>v6.4.6</code> daemon task on port <code>5173</code>)</li>
+<li><strong>Deployment status:</strong> <strong>NOT DEPLOYED</strong> (awaiting explicit authorization).</li>
+</ol></div></article><article class="msg msg-user"><header class="msg-head"><span class="role-badge">57. User</span><time>2026-12-26 15:22:51 IST</time></header><div class="msg-body"><p>Deploy the completed CIN &amp; LLPIN Checker website from the existing GitHub repository.</p>
+<p>OBJECTIVE</p>
+<p>Publish the latest stable version to a reliable, free hosting platform and make the website publicly accessible.</p>
+<ol>
+<li>PRE-DEPLOYMENT</li>
+</ol>
+<ul>
+<li>Verify the latest code is committed and pushed to GitHub.</li>
+<li>Run automated tests, linting, and production build checks.</li>
+<li>Fix deployment-blocking errors.</li>
+<li>Verify all fonts, animations, themes, and validation features.</li>
+<li>Confirm mobile responsiveness and SEO configuration.</li>
+<li>Ensure no credentials, secrets, or sensitive files are publicly exposed.</li>
+</ul>
+<ol>
+<li>HOSTING</li>
+</ol>
+<ul>
+<li>Select the most suitable free hosting platform based on the project&#x27;s actual architecture.</li>
+<li>Prefer Vercel, Netlify, or Cloudflare Pages where compatible.</li>
+<li>Use the existing GitHub repository.</li>
+<li>Configure production build commands, output directories, and routing.</li>
+<li>Configure HTTPS and automatic deployment from the main branch.</li>
+<li>Ensure the custom 404 page works.</li>
+<li>Do not purchase services or enable paid features.</li>
+</ul>
+<ol>
+<li>MCA API</li>
+</ol>
+<ul>
+<li>Preserve the existing MCA API integration infrastructure.</li>
+<li>Keep official verification disabled until valid credentials and confirmed endpoints are configured.</li>
+<li>Never expose API credentials in client-side code.</li>
+<li>Ensure structural validation continues working independently.</li>
+</ul>
+<ol>
+<li>POST-DEPLOYMENT</li>
+</ol>
+<ul>
+<li>Verify the live website loads successfully.</li>
+<li>Test CIN/LLPIN validation, bulk processing, and CSV export.</li>
+<li>Verify light/dark mode, animations, fonts, and mobile layouts.</li>
+<li>Check navigation, favicon, metadata, and error handling.</li>
+<li>Check browser console errors and broken links.</li>
+<li>Verify HTTPS and production routing.</li>
+<li>Fix deployment-related issues and redeploy if necessary.</li>
+</ul>
+<ol>
+<li>GITHUB</li>
+</ol>
+<ul>
+<li>Commit and push any deployment-related changes.</li>
+<li>Update README.md with the verified live website URL.</li>
+<li>Add an accurate deployment status badge.</li>
+<li>Document the hosting platform and deployment process.</li>
+<li>Update the available development chat history.</li>
+<li>Ensure the repository and deployed version match.</li>
+</ul>
+<p>EXECUTION RULES</p>
+<ul>
+<li>Execute the deployment rather than merely explaining the process.</li>
+<li>Make reasonable technical decisions independently.</li>
+<li>Do not create duplicate repositories.</li>
+<li>Never fabricate successful deployment or verification.</li>
+<li>If authentication or permissions block deployment, complete all possible preparation and report the exact required action.</li>
+<li>Do not expose secrets or enable paid services.</li>
+</ul>
+<p>FINAL OUTPUT</p>
+<p>Provide:</p>
+<ol>
+<li>Live website URL</li>
+<li>Hosting platform</li>
+<li>Deployment status: SUCCESS / PARTIAL / FAILED</li>
+<li>GitHub repository URL</li>
+<li>Latest deployed commit hash</li>
+<li>Production build and test results</li>
+<li>HTTPS and mobile verification status</li>
+<li>Remaining issues, if any</li>
+</ol>
+<p>Complete deployment and verify the live website before reporting success.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">58. Assistant</span><time>2026-12-26 15:24:06 IST</time></header><div class="msg-body"><p>I found that commit <code>8c51ed1</code> (<code>Ready to Deploy</code>) is already on <code>main</code> and GitHub Pages is currently enabled in <strong>legacy</strong> mode (<code><a href="https://khilesh-01.github.io/cin-llpin-checker/" target="_blank" rel="noopener noreferrer">https://khilesh-01.github.io/cin-llpin-checker/</a></code>), which serves raw source instead of the built <code>dist/</code> bundle. I&#x27;m updating <code>vite.config.ts</code> and <code>App.tsx</code> for proper subpath routing &amp; custom <code>404.html</code> asset resolution, adding the <code>.github/workflows/deploy-pages.yml</code> GitHub Actions workflow, and switching Pages to <code>workflow</code> mode so every push to <code>main</code> automatically tests, builds, and deploys <code>dist/</code>.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">59. Assistant</span><time>2026-12-26 15:27:17 IST</time></header><div class="msg-body"><p>I pushed commit <code>ef532c8</code> (<code>ci: deploy Vite build to GitHub Pages with SPA 404 fallback</code>) and switched GitHub Pages to Actions workflow mode. Monitoring deployment run <code>51931266634</code> now.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">60. Assistant</span><time>2026-12-26 15:27:57 IST</time></header><div class="msg-body"><p>GitHub Actions deployment run <code>51931266634</code> succeeded. Running live post-deployment QA on <code><a href="https://khilesh-01.github.io/cin-llpin-checker/" target="_blank" rel="noopener noreferrer">https://khilesh-01.github.io/cin-llpin-checker/</a></code> (HTTPS, validation, CSV export, themes, fonts, custom 404 page, mobile responsiveness, and console/network checks).</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">61. Assistant</span><time>2026-12-26 15:28:10 IST</time></header><div class="msg-body"><p>Waiting for live post-deployment QA verification on <code><a href="https://khilesh-01.github.io/cin-llpin-checker/" target="_blank" rel="noopener noreferrer">https://khilesh-01.github.io/cin-llpin-checker/</a></code>.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">62. Assistant</span><time>2026-12-26 15:33:33 IST</time></header><div class="msg-body"><p>Live post-deployment QA on <code><a href="https://khilesh-01.github.io/cin-llpin-checker/" target="_blank" rel="noopener noreferrer">https://khilesh-01.github.io/cin-llpin-checker/</a></code> passed HTTPS, assets, validation, CSV export, Dark Mode persistence, custom <code>404</code> routing, and <code>320px</code> / <code>390px</code> / <code>1280px</code> mobile checks with zero console errors. It caught one real visual defect: <code>BunchBlossomsPersonalUse-0nA4.ttf</code> embeds a promo watermark on digit/symbol glyphs, which flashed during <code>TextDecode</code> scrambling and rendered on the <code>404</code> numeral. Fixing both now, updating <code>README.md</code> with the live URL and deployment badge, and redeploying cleanly via push to <code>main</code>.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">63. Assistant</span><time>2026-12-26 15:35:09 IST</time></header><div class="msg-body"><p>Monitoring GitHub Actions redeploy run <code>51932122612</code> (<code>9ea4481</code>). Tests, server build, frontend build, and SPA <code>404.html</code> configuration all passed; waiting for the deploy job to finish.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">64. Assistant</span><time>2026-12-26 15:35:46 IST</time></header><div class="msg-body"><p>Redeploy <code>9ea4481</code> succeeded (<code>build</code> 25s + <code>deploy</code> 9s). Confirming the <code>404</code> numeral and scramble glyph fixes on the live HTTPS site now.</p></div></article><article class="msg msg-assistant"><header class="msg-head"><span class="role-badge">65. Assistant</span><time>2026-12-26 15:36:29 IST</time></header><div class="msg-body"><p><strong>CIN &amp; LLPIN Checker</strong> is live on HTTPS and verified in production.</p>
+<h4>1. Live Website URL</h4>
+<p><a href="https://khilesh-01.github.io/cin-llpin-checker/" target="_blank" rel="noopener noreferrer">https://khilesh-01.github.io/cin-llpin-checker/</a></p>
+<h4>2. Hosting Platform</h4>
+<p><strong>GitHub Pages</strong> (free tier, HTTPS enforced, automatic deployment on every push to <code>main</code> via <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/.github/workflows/deploy-pages.yml" target="_blank" rel="noopener noreferrer">deploy-pages.yml</a> and <code>actions/deploy-pages@v4</code>).</p>
+<p><em>No third-party paid services, accounts, or API keys required; GitHub Pages <code>build_type</code> was switched from <code>legacy</code> to <code>workflow</code> so the compiled <code>dist/</code> bundle and SPA <code>404.html</code> fallback are deployed.</em></p>
+<h4>3. Deployment Status</h4>
+<p><strong>SUCCESS</strong> <em>(Actions run <a href="https://github.com/Khilesh-01/cin-llpin-checker/actions/runs/51932122612" target="_blank" rel="noopener noreferrer"><code>51932122612</code></a> — <code>build</code> succeeded in <code>25s</code>, <code>deploy</code> succeeded in <code>9s</code>)</em></p>
+<h4>4. GitHub Repository URL</h4>
+<p><a href="https://github.com/Khilesh-01/cin-llpin-checker" target="_blank" rel="noopener noreferrer">https://github.com/Khilesh-01/cin-llpin-checker</a> (<code>main</code>)</p>
+<h4>5. Latest Deployed Commit Hash</h4>
+<p><strong><code>9ea4481</code></strong> (<code>fix: avoid promo glyphs on 404/scramble &amp; document live Pages URL</code>) — matches both local <code>main</code>, <code>origin/main</code>, and the live GitHub Pages deployment.</p>
+<h4>6. Production Build and Test Results</h4>
+<ul>
+<li><strong>Pre-deploy &amp; CI tests (<code>npm test</code>):</strong> <strong>5/5 test files passed, 43/43 tests passed, 0 failed</strong> (zero warnings/stderr)</li>
+<li><strong>Optional server proxy build (<code>npm run build:server</code>):</strong> <strong>PASSED</strong> (<code>tsc -p tsconfig.server.json</code>)</li>
+<li><strong>Production frontend build (<code>npm run build</code> with <code>VITE_BASE_PATH=/cin-llpin-checker/</code>):</strong> <strong>PASSED</strong> (and <code>dist/index.html</code> copied to <code>dist/404.html</code> for branded SPA 404 routing)</li>
+<li><strong>Production functional verification on live URL:</strong></li>
+<li>Confirmed HTTP <code>200</code> on homepage, JS/CSS bundles, <code>/cin-llpin-checker/favicon.svg</code>, and all 4 fonts (zero failed asset requests).</li>
+<li>Verified <code>Examples</code> (<code>10</code> items: 8 Valid, 2 Invalid, 7 CIN, 3 LLP, 1 Duplicate, 1 Warning), single-line 21-char CINs, <code>0px</code> table overflow, separate <code>Structural</code> &amp; <code>Official MCA</code> (<code>Not Configured</code> / <code>Skipped</code>) columns, expanded dual sections, <code>Copy Results</code>, <code>Download CSV</code> (<code>cin-llpin-validation-2026-12-26.csv</code>), <code>Hold to Reset</code> + confirm dialog, <code>Validation Passed</code> overlay, <code>Reference Guide</code> (<code>Odisha</code> search), Dark Mode toggle + reload persistence, and <strong>0 console errors</strong>.</li>
+<li><strong>Custom 404 routing verified:</strong> <code>/cin-llpin-checker/nonexistent-path</code> serves the styled branded <code>404</code> page with working favicon and returns cleanly via <code>Back to Validator</code>.</li>
+<li><strong>MCA API safety:</strong> Verification remains disabled (<code>VITE_MCA_PROXY_URL</code> unset); zero secrets exist in client code or the repository.</li>
+</ul>
+<h4>7. HTTPS and Mobile Verification Status</h4>
+<ul>
+<li><strong>HTTPS:</strong> Enforced (<code>https_enforced: true</code>, verified over <code><a href="https://khilesh-01.github.io/cin-llpin-checker/" target="_blank" rel="noopener noreferrer">https://khilesh-01.github.io/cin-llpin-checker/</a></code>).</li>
+<li><strong>Mobile (<code>390×844</code> &amp; <code>320×568</code>):</strong> Verified live — zero horizontal overflow (<code>375.2px &lt;= 390px</code> and <code>304.8px &lt;= 320px</code>), compact <code>Validator</code> / <code>Reference</code> nav pill, synced <code>ThemeToggle</code>, and clean stacked mobile cards.</li>
+</ul>
+<h4>8. Fixes Applied During Deployment &amp; Remaining Issues</h4>
+<ul>
+<li><strong>Fixed before/after initial deploy:</strong></li>
+</ul>
+<ol>
+<li>Added <code>VITE_BASE_PATH=/cin-llpin-checker/</code> support in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/vite.config.ts" target="_blank" rel="noopener noreferrer">vite.config.ts</a>, subpath stripping in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/App.tsx" target="_blank" rel="noopener noreferrer">App.tsx</a>, and <code>%BASE_URL%favicon.svg</code> in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/index.html" target="_blank" rel="noopener noreferrer">index.html</a> so deep/404 paths load assets cleanly.</li>
+<li>Fixed promo-watermark glyph defect caught in live QA (<code>BunchBlossomsPersonalUse-0nA4.ttf</code> maps digits/symbols to Billy Argel promo text): restricted <code>SCRAMBLE_GLYPHS</code> to <code>A–Z</code> in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/TextDecode.tsx" target="_blank" rel="noopener noreferrer">TextDecode.tsx</a> and switched the <code>404</code> numeral to <code>font-mono</code> in <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/src/components/NotFoundView.tsx" target="_blank" rel="noopener noreferrer">NotFoundView.tsx</a>. Re-verified crisp <code>404</code> digits live after redeploy <code>9ea4481</code>.</li>
+<li>Updated <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/README.md" target="_blank" rel="noopener noreferrer">README.md</a> (live URL, Pages badge, workflow docs) and <a href="https://github.com/Khilesh-01/cin-llpin-checker/blob/main/docs/chat-history.md" target="_blank" rel="noopener noreferrer">docs/chat-history.md</a>.</li>
+</ol>
+<ul>
+<li><strong>Remaining issues / notes:</strong></li>
+<li><strong>Font licensing reminder:</strong> Your earlier commit <strong><code>8c51ed1</code></strong> (<code>Ready to Deploy</code>) un-gitignored and published the 4 font files in <code>public/fonts/local/</code> to the public repo; those files remain intact as you committed them, though commercial webfont licenses are required for public distribution of <em>Bunch Blossoms</em>, <em>Yosarosa Cursive Tattoo</em>, and <em>Cyber Horizon</em> (and <em>Bakula</em> forbids direct file redistribution).</li>
+<li>Rapid double-toggling <code>ThemeToggle</code> while the <code>2.4s</code> View Transition is active can ignore the second click until the transition finishes.</li>
+<li>Live official MCA Master Data verification remains disabled (<code>Not Configured</code>) pending approved API Setu or authorized vendor credentials.</li>
+<li>GitHub Actions logged a non-blocking deprecation annotation noting Node.js 20 actions (<code>checkout@v4</code>, <code>setup-node@v4</code>, <code>upload-artifact@v4</code>) will run on Node 24.</li>
+</ul></div></article>
+    </main>
+  </div>
+</body>
+</html>
