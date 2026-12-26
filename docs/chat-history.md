@@ -222,3 +222,20 @@ Extracted all 4 uploaded ZIPs into scratch space and inspected bundled licenses,
 - **Phase 3 — Premium README Redesign:** Rewrote `README.md` into a 14-section GitHub showcase with banner, accurate badges, quick navigation, overview, categorized features, real screenshots, verified tech stack, getting started + collapsible env table, ASCII CIN/LLPIN diagrams, customization guide, accurate project structure, test/build verification table, roadmap, contributing/security notes, license & font inspection matrix, and closing footer.
 - **Phase 4 — Final Sync & Push:** Verified all README local links/image paths exist, updated `docs/chat-history.md`, committed, and pushed cleanly to `origin/main`.
 - **Deployment status:** **NOT DEPLOYED** (awaiting explicit authorization).
+
+---
+
+## Turn 9 — Live Deployment to GitHub Pages (2026-12-26)
+
+- **Hosting Choice:** GitHub Pages (free tier, HTTPS enforced, automatic deployment on push to `main`) via official GitHub Actions workflow `.github/workflows/deploy-pages.yml`.
+- **Prior User Commit:** Observed commit `8c51ed1` (`Ready to Deploy`) already pushed on `origin/main` (owner explicitly un-gitignored and committed the 4 font files in `public/fonts/local/`; preserved intact).
+- **Pre-Deployment Fixes:**
+  - Switched GitHub Pages `build_type` from `legacy` to `workflow`.
+  - Updated `vite.config.ts` to support `VITE_BASE_PATH=/cin-llpin-checker/` (while defaulting to `./` for local/multi-host portability) and passed the resolved base path into `conditionalLocalFontsPlugin`.
+  - Updated `index.html` favicon link to `%BASE_URL%favicon.svg` so nested 404 paths resolve the favicon cleanly.
+  - Updated `src/App.tsx` (`getAppBasePath()`, `resolveRouteFromLocation()`, `navigateTo()`) to strip the `/cin-llpin-checker/` subpath cleanly.
+  - Added `cp dist/index.html dist/404.html` inside Actions for branded SPA 404 routing.
+- **Initial Deployment:** Pushed `ef532c8`; Actions run `51931266634` succeeded (`https://khilesh-01.github.io/cin-llpin-checker/`).
+- **Live Post-Deployment QA:** Verified HTTPS HTTP `200`, all CSS/JS/favicon/font assets returning `200`, zero console errors, `Examples` (`10` items, `0px` table overflow, single-line CINs), `Copy Results`, `Download CSV` (`cin-llpin-validation-2026-12-26.csv`), `Hold to Reset` + confirm dialog, `Validation Passed` overlay, Dark Mode persistence, `Reference Guide` (`Odisha` search), custom `404` route (`/nonexistent-path` + return), and `390×844` / `320×568` zero overflow.
+- **Post-Deployment Bug Caught & Fixed:** `BunchBlossomsPersonalUse-0nA4.ttf` maps digits/symbols to a `"Billy Argel Fonts PERSONAL USE"` promo glyph, which rendered on the `404` numeral and briefly flashed mid-scramble in `TextDecode`. Fixed `src/components/TextDecode.tsx` (restricted `SCRAMBLE_GLYPHS` to `A–Z`) and `src/components/NotFoundView.tsx` (rendered `404` in `font-mono`).
+- **Docs & Redeploy:** Updated `README.md` with verified live URL, deployment badge, and GitHub Pages workflow documentation; updated `docs/chat-history.md`; committed and pushed to `main` (triggering automatic Actions redeploy).

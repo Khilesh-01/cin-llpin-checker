@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { prefersReducedMotion } from '../utils/motion';
 
-const SCRAMBLE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&#/*';
+const SCRAMBLE_GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 interface TextDecodeProps {
   text: string;

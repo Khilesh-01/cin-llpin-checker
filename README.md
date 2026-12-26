@@ -17,10 +17,12 @@
     <a href="https://vite.dev/"><img alt="Vite 6" src="https://img.shields.io/badge/Vite-6.3-2A1E2B?style=for-the-badge&logo=vite&logoColor=00E0EE" /></a>
     <a href="https://tailwindcss.com/"><img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4.1-2A1E2B?style=for-the-badge&logo=tailwindcss&logoColor=00E0EE" /></a>
     <a href="https://vitest.dev/"><img alt="Vitest 3" src="https://img.shields.io/badge/Vitest-3.1-FF3B1A?style=for-the-badge&logo=vitest&logoColor=180D0B" /></a>
-    <img alt="Status: Active Development" src="https://img.shields.io/badge/Status-Undeployed_%2F_Local-FF3B1A?style=for-the-badge" />
+    <a href="https://khilesh-01.github.io/cin-llpin-checker/"><img alt="Live Demo: GitHub Pages" src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-233A2B?style=for-the-badge&logo=githubpages&logoColor=00E0EE" /></a>
+    <a href="https://github.com/Khilesh-01/cin-llpin-checker/actions/workflows/deploy-pages.yml"><img alt="Deploy to GitHub Pages" src="https://github.com/Khilesh-01/cin-llpin-checker/actions/workflows/deploy-pages.yml/badge.svg?branch=main" /></a>
   </p>
 
   <p>
+    <a href="https://khilesh-01.github.io/cin-llpin-checker/"><strong>🌐 Open Live Site</strong></a> •
     <a href="#-project-overview">Overview</a> •
     <a href="#-features">Features</a> •
     <a href="#-screenshots--preview">Screenshots</a> •
@@ -380,9 +382,14 @@ cin-llpin-checker/
 
 ### 🔜 Planned / Pending
 - [ ] **Live Official MCA Verification** — Pending approved API Setu consumer onboarding or licensed compliance-vendor credentials + confirmed LLPIN endpoint path
-- [ ] **Commercial Webfont Licenses** — Optional future purchase of webfont licenses if custom fonts are desired on a public deployment
-- [ ] **ESLint / CI Workflow** — Optional GitHub Actions workflow running `npm test`, `npm run build`, and `npm run build:server` on PRs
-- [ ] **Public Deployment** — **Not deployed** (awaiting explicit authorization; `vite.config.ts` uses `base: './'` for portability across Vercel, Netlify, Cloudflare Pages, or GitHub Pages)
+- [ ] **Commercial Webfont Licenses** — Optional future purchase of webfont licenses for public distribution (demo fonts currently committed by repo owner for personal preview)
+- [ ] **ESLint Workflow** — Optional standalone ESLint config/check alongside strict TypeScript builds
+
+### 🌐 Deployment (GitHub Pages — Live)
+- **Live URL:** [https://khilesh-01.github.io/cin-llpin-checker/](https://khilesh-01.github.io/cin-llpin-checker/)
+- **Platform:** GitHub Pages (free tier, HTTPS enforced) via [`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml)
+- **Automation:** Every push to `main` automatically runs `npm ci`, `npm test`, `npm run build:server`, builds `dist/` with `VITE_BASE_PATH=/cin-llpin-checker/`, copies `dist/index.html` to `dist/404.html` for branded SPA 404 routing, and deploys via `actions/deploy-pages@v4`.
+- **MCA API Status in Production:** Remains disabled (`VITE_MCA_PROXY_URL` unset) — zero secrets exposed client-side, structural validation runs 100% locally.
 
 ---
 
@@ -437,6 +444,6 @@ cin-llpin-checker/
     <a href="#cin--llpin-checker">Back to Top ↑</a>
   </p>
 
-  <p><sub>Deployment Status: <strong>NOT DEPLOYED</strong> (awaiting authorization)</sub></p>
+  <p><sub>Live at <a href="https://khilesh-01.github.io/cin-llpin-checker/"><strong>khilesh-01.github.io/cin-llpin-checker</strong></a> · Hosted on GitHub Pages (HTTPS enforced)</sub></p>
 
 </div>

@@ -35,7 +35,7 @@ export function NotFoundView({
       <h1
         id="not-found-heading"
         aria-label="404"
-        className="font-display mt-4 text-[clamp(5rem,20vw,12rem)] leading-none font-black tracking-tighter text-[var(--fg-primary)]"
+        className="mt-4 font-mono text-[clamp(5rem,20vw,12rem)] leading-none font-bold tracking-tighter text-[var(--fg-primary)]"
       >
         <TextDecode text="404" durationMs={2200} triggerKey={missingPath} />
       </h1>
